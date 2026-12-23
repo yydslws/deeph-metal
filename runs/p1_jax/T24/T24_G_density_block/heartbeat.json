@@ -1,0 +1,13 @@
+{
+  "free_disk_gb": 1448.52,
+  "gpu_util_pct": 0.0,
+  "gpu_uuid": "GPU-584b178a-f600-10ca-c078-e8869326cea5",
+  "loss": null,
+  "monotonic_time": 28283009.65212299,
+  "phase": "compile",
+  "ram_used_pct": 0.0,
+  "step": 0,
+  "timestamp": 1798032725.860444,
+  "vram_total_mb": 32607.0,
+  "vram_used_mb": 1.0
+}

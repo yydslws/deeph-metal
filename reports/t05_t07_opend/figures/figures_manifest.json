@@ -1,0 +1,91 @@
+{
+  "results_csv": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/results.csv",
+  "n_rows": 240,
+  "tolerance_meV": 10.0,
+  "figures": {
+    "fig1_hmae_vs_ew": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig1_hmae_vs_ew.png",
+      "status": "rendered",
+      "n_points": 240,
+      "materials": [
+        "Al-Co",
+        "Al-Ni",
+        "Al-Sc",
+        "Al-Ti",
+        "Al-V",
+        "Be-Ni",
+        "Be-Pd",
+        "Be-Rh",
+        "Be-Ti",
+        "Ca-Ni",
+        "Cr",
+        "Cr-Ni",
+        "Cr-Ti",
+        "Cr-V",
+        "Cu-Ni",
+        "Cu-Sc",
+        "Hf",
+        "Hf-Li",
+        "Ir",
+        "Ir-Li",
+        "Li-Pd",
+        "Li-Pt",
+        "Mg-Ni",
+        "Mg-Sc",
+        "Mg-Ti",
+        "Mn",
+        "Mn-V",
+        "Mo",
+        "Nb",
+        "Ni-Sc",
+        "Ni-Ti",
+        "Ni-V",
+        "Ni-Zn",
+        "Os",
+        "Pt",
+        "Re",
+        "Rh",
+        "Ru",
+        "Sc",
+        "Sc-Zn",
+        "Ta",
+        "Tc",
+        "Ti",
+        "Ti-V",
+        "Ti-Zn",
+        "V",
+        "W",
+        "Zr"
+      ]
+    },
+    "fig2_gaps_vs_error": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig2_gaps_vs_error.png",
+      "status": "rendered",
+      "n_points": 240
+    },
+    "fig3_e2_vs_e8": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig3_e2_vs_e8.png",
+      "status": "missing_data",
+      "reason": "No paired structures with both K=2 and K=8 rows found in results.csv (requires T07/T09)."
+    },
+    "fig4_cost_vs_risk": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig4_cost_vs_risk.png",
+      "status": "rendered",
+      "n_actions": 4
+    },
+    "fig5_divergence_signals": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig5_divergence_signals.png",
+      "status": "rendered",
+      "counts": {
+        "D_M": 240,
+        "D_PP": 0,
+        "D_PQ": 0
+      }
+    },
+    "fig6_failure_cases": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_opend/figures/fig6_failure_cases.png",
+      "status": "missing_data",
+      "reason": "Missing zoomed k-path band arrays (`case_studies_json` not provided).\nWorst observed structures in results.csv: mod_240/mp-8640 (6282.14 meV), mod_50/mp-50 (5672.13 meV), mod_233/mp-8633 (5666.27 meV)"
+    }
+  }
+}

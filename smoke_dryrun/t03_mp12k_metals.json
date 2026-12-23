@@ -1,0 +1,331 @@
+[
+  {
+    "structure_id": "mod_166/mp-166",
+    "formula": "Ca",
+    "metal_class": "simple_metal",
+    "n_atoms": 1,
+    "n_ao": 14,
+    "h_herm_max_abs_eV": 9.642535067318555e-09,
+    "s_herm_max_abs": 1.417024958008686e-10,
+    "lambda_min_S": 0.0008856091240794317,
+    "cond_max_S": 3236.2374020547613,
+    "fermi_ref_eV": -4.41033252229337,
+    "n_electrons_primary": 10.0,
+    "n_electrons_candidates": [
+      10.0
+    ],
+    "gauge_rel_spectrum_max_err_eV": 1.6484591469634324e-12,
+    "rot_projector_fro_err": 8.9210154924206e-16,
+    "elapsed_s": 3.41,
+    "meshes": {
+      "6x6x6": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 9.996311,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": 1.7386
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 10.004477,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": -2.3293
+          }
+        }
+      },
+      "10x10x10": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 9.990587,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": 7.1532
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 10.007411,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": -5.3432
+          }
+        }
+      },
+      "14x14x14": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 10.008921,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": -6.3219
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 10.019839,
+          "mu_minus_ef_meV_by_cand": {
+            "10.0": -14.0435
+          }
+        }
+      }
+    }
+  },
+  {
+    "structure_id": "mod_273/mp-10173",
+    "formula": "Li2",
+    "metal_class": "simple_metal",
+    "n_atoms": 2,
+    "n_ao": 18,
+    "h_herm_max_abs_eV": 4.2164311437405295e-09,
+    "s_herm_max_abs": 7.923456903284384e-11,
+    "lambda_min_S": 0.0012601096350877859,
+    "cond_max_S": 5817.685015170412,
+    "fermi_ref_eV": -5.176345877021451,
+    "n_electrons_primary": 6.0,
+    "n_electrons_candidates": [
+      6.0
+    ],
+    "gauge_rel_spectrum_max_err_eV": 2.3163693185779266e-12,
+    "rot_projector_fro_err": 1.4307098346217793e-16,
+    "elapsed_s": 4.16,
+    "meshes": {
+      "6x6x6": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 5.998002,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": 1.3356
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 6.035907,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": -30.7784
+          }
+        }
+      },
+      "10x10x10": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 6.02468,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": -26.2844
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 6.027442,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": -27.8047
+          }
+        }
+      },
+      "14x14x14": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 6.00923,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": -9.5207
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 6.01141,
+          "mu_minus_ef_meV_by_cand": {
+            "6.0": -12.3187
+          }
+        }
+      }
+    }
+  },
+  {
+    "structure_id": "mod_125/mp-604325",
+    "formula": "K2",
+    "metal_class": "simple_metal",
+    "n_atoms": 2,
+    "n_ao": 28,
+    "h_herm_max_abs_eV": 6.227594499330982e-09,
+    "s_herm_max_abs": 1.16967578145625e-10,
+    "lambda_min_S": 0.010382381221656842,
+    "cond_max_S": 343.8297806294541,
+    "fermi_ref_eV": -2.910631923999136,
+    "n_electrons_primary": 18.0,
+    "n_electrons_candidates": [
+      18.0
+    ],
+    "gauge_rel_spectrum_max_err_eV": 1.2079226507921703e-13,
+    "rot_projector_fro_err": 3.048505134090752e-16,
+    "elapsed_s": 3.56,
+    "meshes": {
+      "6x6x6": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 17.976257,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 15.646
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 17.957872,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 25.2045
+          }
+        }
+      },
+      "10x10x10": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 17.966342,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 14.5238
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 17.975564,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 12.744
+          }
+        }
+      },
+      "14x14x14": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 17.980944,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 10.5403
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 17.987454,
+          "mu_minus_ef_meV_by_cand": {
+            "18.0": 7.6096
+          }
+        }
+      }
+    }
+  },
+  {
+    "structure_id": "mod_21/mp-1022721",
+    "formula": "AlCu",
+    "metal_class": "d_band_metal",
+    "n_atoms": 2,
+    "n_ao": 27,
+    "h_herm_max_abs_eV": 2.9739504470453326e-09,
+    "s_herm_max_abs": 9.640478224293173e-11,
+    "lambda_min_S": 0.0012597902074441324,
+    "cond_max_S": 4294.761447383964,
+    "fermi_ref_eV": -4.657228913237804,
+    "n_electrons_primary": 22.0,
+    "n_electrons_candidates": [
+      22.0,
+      14.0
+    ],
+    "gauge_rel_spectrum_max_err_eV": 1.9468870959826745e-12,
+    "rot_projector_fro_err": 9.790693082074764e-16,
+    "elapsed_s": 4.88,
+    "meshes": {
+      "6x6x6": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 13.908124,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10322.3856,
+            "14.0": 73.0682
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 13.919406,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10361.3613,
+            "14.0": 57.4632
+          }
+        }
+      },
+      "10x10x10": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 13.905663,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10629.8179,
+            "14.0": 114.7588
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 13.910246,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10624.8727,
+            "14.0": 103.1495
+          }
+        }
+      },
+      "14x14x14": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 13.998382,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10610.2408,
+            "14.0": 2.5633
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 13.99241,
+          "mu_minus_ef_meV_by_cand": {
+            "22.0": 10598.4839,
+            "14.0": 11.8771
+          }
+        }
+      }
+    }
+  },
+  {
+    "structure_id": "mod_259/mp-1059259",
+    "formula": "Cu2",
+    "metal_class": "d_band_metal",
+    "n_atoms": 2,
+    "n_ao": 28,
+    "h_herm_max_abs_eV": 2.9739493090374935e-09,
+    "s_herm_max_abs": 9.640478224293173e-11,
+    "lambda_min_S": 0.001451997392626724,
+    "cond_max_S": 3151.301507169782,
+    "fermi_ref_eV": -5.747337373308552,
+    "n_electrons_primary": 38.0,
+    "n_electrons_candidates": [
+      38.0,
+      22.0
+    ],
+    "gauge_rel_spectrum_max_err_eV": 9.237055564881302e-13,
+    "rot_projector_fro_err": 9.548845402720148e-16,
+    "elapsed_s": 3.83,
+    "meshes": {
+      "6x6x6": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 21.87251,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 31689.7677,
+            "22.0": 172.6094
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 21.876057,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 31702.2795,
+            "22.0": 167.9796
+          }
+        }
+      },
+      "10x10x10": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 21.98421,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 32623.2648,
+            "22.0": 32.9916
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 21.989422,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 32618.9165,
+            "22.0": 19.2973
+          }
+        }
+      },
+      "14x14x14": {
+        "tau_0.02585": {
+          "n_inferred_at_ef": 21.98469,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 32398.4687,
+            "22.0": 28.7891
+          }
+        },
+        "tau_0.05000": {
+          "n_inferred_at_ef": 21.988148,
+          "mu_minus_ef_meV_by_cand": {
+            "38.0": 32376.8642,
+            "22.0": 22.8876
+          }
+        }
+      }
+    }
+  }
+]

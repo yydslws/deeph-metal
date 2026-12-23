@@ -1,0 +1,13 @@
+{
+  "free_disk_gb": 1449.15,
+  "gpu_util_pct": 0.0,
+  "gpu_uuid": "GPU-81a6acc7-53ae-4f84-f32d-f9c55b7c89c8",
+  "loss": 0.008209056220948696,
+  "monotonic_time": 28274605.847132713,
+  "phase": "done",
+  "ram_used_pct": 0.0,
+  "step": 6000,
+  "timestamp": 1798032019.3932784,
+  "vram_total_mb": 32607.0,
+  "vram_used_mb": 4838.0
+}

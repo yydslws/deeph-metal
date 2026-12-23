@@ -1,0 +1,37 @@
+{
+  "results_csv": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/results.csv",
+  "n_rows": 400,
+  "tolerance_meV": 10.0,
+  "figures": {
+    "fig1_hmae_vs_ew": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig1_hmae_vs_ew.png",
+      "status": "missing_data",
+      "reason": "No valid rows with finite H_MAE and E_W_meV in results.csv."
+    },
+    "fig2_gaps_vs_error": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig2_gaps_vs_error.png",
+      "status": "missing_data",
+      "reason": "Missing cluster gap diagnostics (`intra_gap_min_meV`, `inter_gap_min_meV`).\nPass --details-json from evaluator.py (T05/T06 perturbation study)."
+    },
+    "fig3_e2_vs_e8": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig3_e2_vs_e8.png",
+      "status": "missing_data",
+      "reason": "No paired structures with both K=2 and K=8 rows found in results.csv (requires T07/T09)."
+    },
+    "fig4_cost_vs_risk": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig4_cost_vs_risk.png",
+      "status": "missing_data",
+      "reason": "Requires >= 2 distinct actions/policies in results.csv to compare cost-risk trade-offs (found 0)."
+    },
+    "fig5_divergence_signals": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig5_divergence_signals.png",
+      "status": "missing_data",
+      "reason": "No finite D_M, D_PP, or D_PQ values in results.csv (requires multi-step loop / T08-T11)."
+    },
+    "fig6_failure_cases": {
+      "path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/reports_underfit_to_balanced/figures/fig6_failure_cases.png",
+      "status": "missing_data",
+      "reason": "Missing zoomed k-path band arrays (`case_studies_json` not provided)."
+    }
+  }
+}

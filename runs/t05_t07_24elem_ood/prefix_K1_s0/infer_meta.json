@@ -1,0 +1,518 @@
+{
+  "domain": "ood24",
+  "action": "prefix",
+  "K": 1,
+  "seed": 0,
+  "checkpoint": "/small_file/home/deeph/work/muon-routing-ablation-20261213/outputs/mp12k-A-prefix-routing/2026-12-13_21-21-59/model",
+  "env_dir": "/small_file/home/deeph/work/muon-routing-ablation-20261213/envs/prefix",
+  "returncode": 0,
+  "gpu_uuid": "GPU-7ee676b6-b33e-f4d0-a231-460056d8d318",
+  "pci_bus_id": "00000000:5A:00.0",
+  "n_structures": 100,
+  "total_infer_ms": 94350.3328114748,
+  "mean_model_ms_per_structure": 943.503328114748,
+  "peak_GiB": 0.0009765625,
+  "outputs_dir": "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/prefix_K1_s0/outputs",
+  "mapping": [
+    {
+      "structure_id": "mod_101/mp-1093601",
+      "safe_name": "mod_101__mp-1093601",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_101/mp-1093601"
+    },
+    {
+      "structure_id": "mod_104/mp-1094504",
+      "safe_name": "mod_104__mp-1094504",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_104/mp-1094504"
+    },
+    {
+      "structure_id": "mod_117/mp-1039317",
+      "safe_name": "mod_117__mp-1039317",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_117/mp-1039317"
+    },
+    {
+      "structure_id": "mod_122/mp-1096622",
+      "safe_name": "mod_122__mp-1096622",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_122/mp-1096622"
+    },
+    {
+      "structure_id": "mod_14/mp-1015814",
+      "safe_name": "mod_14__mp-1015814",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_14/mp-1015814"
+    },
+    {
+      "structure_id": "mod_140/mp-1096640",
+      "safe_name": "mod_140__mp-1096640",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_140/mp-1096640"
+    },
+    {
+      "structure_id": "mod_150/mp-1039350",
+      "safe_name": "mod_150__mp-1039350",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_150/mp-1039350"
+    },
+    {
+      "structure_id": "mod_162/mp-1094562",
+      "safe_name": "mod_162__mp-1094562",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_162/mp-1094562"
+    },
+    {
+      "structure_id": "mod_174/mp-1096674",
+      "safe_name": "mod_174__mp-1096674",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_174/mp-1096674"
+    },
+    {
+      "structure_id": "mod_179/mp-1097579",
+      "safe_name": "mod_179__mp-1097579",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_179/mp-1097579"
+    },
+    {
+      "structure_id": "mod_180/mp-982380",
+      "safe_name": "mod_180__mp-982380",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_180/mp-982380"
+    },
+    {
+      "structure_id": "mod_182/mp-1039382",
+      "safe_name": "mod_182__mp-1039382",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_182/mp-1039382"
+    },
+    {
+      "structure_id": "mod_183/mp-1212183",
+      "safe_name": "mod_183__mp-1212183",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_183/mp-1212183"
+    },
+    {
+      "structure_id": "mod_184/mp-1095784",
+      "safe_name": "mod_184__mp-1095784",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_184/mp-1095784"
+    },
+    {
+      "structure_id": "mod_191/mp-1094591",
+      "safe_name": "mod_191__mp-1094591",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_191/mp-1094591"
+    },
+    {
+      "structure_id": "mod_196/mp-1093696",
+      "safe_name": "mod_196__mp-1093696",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_196/mp-1093696"
+    },
+    {
+      "structure_id": "mod_196/mp-1094596",
+      "safe_name": "mod_196__mp-1094596",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_196/mp-1094596"
+    },
+    {
+      "structure_id": "mod_198/mp-1097598",
+      "safe_name": "mod_198__mp-1097598",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_198/mp-1097598"
+    },
+    {
+      "structure_id": "mod_199/mp-1094599",
+      "safe_name": "mod_199__mp-1094599",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_199/mp-1094599"
+    },
+    {
+      "structure_id": "mod_200/mp-1094600",
+      "safe_name": "mod_200__mp-1094600",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_200/mp-1094600"
+    },
+    {
+      "structure_id": "mod_204/mp-1094604",
+      "safe_name": "mod_204__mp-1094604",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_204/mp-1094604"
+    },
+    {
+      "structure_id": "mod_206/mp-1094906",
+      "safe_name": "mod_206__mp-1094906",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_206/mp-1094906"
+    },
+    {
+      "structure_id": "mod_207/mp-1097607",
+      "safe_name": "mod_207__mp-1097607",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_207/mp-1097607"
+    },
+    {
+      "structure_id": "mod_208/mp-1039108",
+      "safe_name": "mod_208__mp-1039108",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_208/mp-1039108"
+    },
+    {
+      "structure_id": "mod_208/mp-1096408",
+      "safe_name": "mod_208__mp-1096408",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_208/mp-1096408"
+    },
+    {
+      "structure_id": "mod_211/mp-1039411",
+      "safe_name": "mod_211__mp-1039411",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_211/mp-1039411"
+    },
+    {
+      "structure_id": "mod_212/mp-1094612",
+      "safe_name": "mod_212__mp-1094612",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_212/mp-1094612"
+    },
+    {
+      "structure_id": "mod_213/mp-1094613",
+      "safe_name": "mod_213__mp-1094613",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_213/mp-1094613"
+    },
+    {
+      "structure_id": "mod_22/mp-977122",
+      "safe_name": "mod_22__mp-977122",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_22/mp-977122"
+    },
+    {
+      "structure_id": "mod_221/mp-1094621",
+      "safe_name": "mod_221__mp-1094621",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_221/mp-1094621"
+    },
+    {
+      "structure_id": "mod_226/mp-1094626",
+      "safe_name": "mod_226__mp-1094626",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_226/mp-1094626"
+    },
+    {
+      "structure_id": "mod_231/mp-1097331",
+      "safe_name": "mod_231__mp-1097331",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_231/mp-1097331"
+    },
+    {
+      "structure_id": "mod_243/mp-2774343",
+      "safe_name": "mod_243__mp-2774343",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_243/mp-2774343"
+    },
+    {
+      "structure_id": "mod_268/mp-1096468",
+      "safe_name": "mod_268__mp-1096468",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_268/mp-1096468"
+    },
+    {
+      "structure_id": "mod_276/mp-1095876",
+      "safe_name": "mod_276__mp-1095876",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_276/mp-1095876"
+    },
+    {
+      "structure_id": "mod_280/mp-1097680",
+      "safe_name": "mod_280__mp-1097680",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_280/mp-1097680"
+    },
+    {
+      "structure_id": "mod_285/mp-2362485",
+      "safe_name": "mod_285__mp-2362485",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_285/mp-2362485"
+    },
+    {
+      "structure_id": "mod_34/mp-1094434",
+      "safe_name": "mod_34__mp-1094434",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_34/mp-1094434"
+    },
+    {
+      "structure_id": "mod_39/mp-1093539",
+      "safe_name": "mod_39__mp-1093539",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_39/mp-1093539"
+    },
+    {
+      "structure_id": "mod_40/mp-1094440",
+      "safe_name": "mod_40__mp-1094440",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_40/mp-1094440"
+    },
+    {
+      "structure_id": "mod_44/mp-976244",
+      "safe_name": "mod_44__mp-976244",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_44/mp-976244"
+    },
+    {
+      "structure_id": "mod_55/mp-1094455",
+      "safe_name": "mod_55__mp-1094455",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_55/mp-1094455"
+    },
+    {
+      "structure_id": "mod_56/mp-1094456",
+      "safe_name": "mod_56__mp-1094456",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_56/mp-1094456"
+    },
+    {
+      "structure_id": "mod_58/mp-1094458",
+      "safe_name": "mod_58__mp-1094458",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_58/mp-1094458"
+    },
+    {
+      "structure_id": "mod_59/mp-1094459",
+      "safe_name": "mod_59__mp-1094459",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_59/mp-1094459"
+    },
+    {
+      "structure_id": "mod_62/mp-976262",
+      "safe_name": "mod_62__mp-976262",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_62/mp-976262"
+    },
+    {
+      "structure_id": "mod_63/mp-1097463",
+      "safe_name": "mod_63__mp-1097463",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_63/mp-1097463"
+    },
+    {
+      "structure_id": "mod_64/mp-1093564",
+      "safe_name": "mod_64__mp-1093564",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_64/mp-1093564"
+    },
+    {
+      "structure_id": "mod_65/mp-1094465",
+      "safe_name": "mod_65__mp-1094465",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_65/mp-1094465"
+    },
+    {
+      "structure_id": "mod_66/mp-1097166",
+      "safe_name": "mod_66__mp-1097166",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_66/mp-1097166"
+    },
+    {
+      "structure_id": "mod_69/mp-1094469",
+      "safe_name": "mod_69__mp-1094469",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_69/mp-1094469"
+    },
+    {
+      "structure_id": "mod_7/mp-1103107",
+      "safe_name": "mod_7__mp-1103107",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_7/mp-1103107"
+    },
+    {
+      "structure_id": "mod_74/mp-1094474",
+      "safe_name": "mod_74__mp-1094474",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_74/mp-1094474"
+    },
+    {
+      "structure_id": "mod_76/mp-10876",
+      "safe_name": "mod_76__mp-10876",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_76/mp-10876"
+    },
+    {
+      "structure_id": "mod_76/mp-1095976",
+      "safe_name": "mod_76__mp-1095976",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_76/mp-1095976"
+    },
+    {
+      "structure_id": "mod_83/mp-1094483",
+      "safe_name": "mod_83__mp-1094483",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_83/mp-1094483"
+    },
+    {
+      "structure_id": "mod_84/mp-1094484",
+      "safe_name": "mod_84__mp-1094484",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_84/mp-1094484"
+    },
+    {
+      "structure_id": "mod_85/mp-1094485",
+      "safe_name": "mod_85__mp-1094485",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_85/mp-1094485"
+    },
+    {
+      "structure_id": "mod_89/mp-1094489",
+      "safe_name": "mod_89__mp-1094489",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_89/mp-1094489"
+    },
+    {
+      "structure_id": "mod_91/mp-1094191",
+      "safe_name": "mod_91__mp-1094191",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_91/mp-1094191"
+    },
+    {
+      "structure_id": "mod_103/mp-1094503",
+      "safe_name": "mod_103__mp-1094503",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_103/mp-1094503"
+    },
+    {
+      "structure_id": "mod_103/mp-1096303",
+      "safe_name": "mod_103__mp-1096303",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_103/mp-1096303"
+    },
+    {
+      "structure_id": "mod_130/mp-1039330",
+      "safe_name": "mod_130__mp-1039330",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_130/mp-1039330"
+    },
+    {
+      "structure_id": "mod_144/mp-976944",
+      "safe_name": "mod_144__mp-976944",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_144/mp-976944"
+    },
+    {
+      "structure_id": "mod_160/mp-1039360",
+      "safe_name": "mod_160__mp-1039360",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_160/mp-1039360"
+    },
+    {
+      "structure_id": "mod_161/mp-1095761",
+      "safe_name": "mod_161__mp-1095761",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_161/mp-1095761"
+    },
+    {
+      "structure_id": "mod_173/mp-1094573",
+      "safe_name": "mod_173__mp-1094573",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_173/mp-1094573"
+    },
+    {
+      "structure_id": "mod_174/mp-1094574",
+      "safe_name": "mod_174__mp-1094574",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_174/mp-1094574"
+    },
+    {
+      "structure_id": "mod_174/mp-973374",
+      "safe_name": "mod_174__mp-973374",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_174/mp-973374"
+    },
+    {
+      "structure_id": "mod_175/mp-1094575",
+      "safe_name": "mod_175__mp-1094575",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_175/mp-1094575"
+    },
+    {
+      "structure_id": "mod_177/mp-689577",
+      "safe_name": "mod_177__mp-689577",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_177/mp-689577"
+    },
+    {
+      "structure_id": "mod_179/mp-1094579",
+      "safe_name": "mod_179__mp-1094579",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_179/mp-1094579"
+    },
+    {
+      "structure_id": "mod_187/mp-1094587",
+      "safe_name": "mod_187__mp-1094587",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_187/mp-1094587"
+    },
+    {
+      "structure_id": "mod_201/mp-1094601",
+      "safe_name": "mod_201__mp-1094601",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_201/mp-1094601"
+    },
+    {
+      "structure_id": "mod_209/mp-1094609",
+      "safe_name": "mod_209__mp-1094609",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_209/mp-1094609"
+    },
+    {
+      "structure_id": "mod_219/mp-1222119",
+      "safe_name": "mod_219__mp-1222119",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_219/mp-1222119"
+    },
+    {
+      "structure_id": "mod_219/mp-1222419",
+      "safe_name": "mod_219__mp-1222419",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_219/mp-1222419"
+    },
+    {
+      "structure_id": "mod_22/mp-1094422",
+      "safe_name": "mod_22__mp-1094422",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_22/mp-1094422"
+    },
+    {
+      "structure_id": "mod_221/mp-1039421",
+      "safe_name": "mod_221__mp-1039421",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_221/mp-1039421"
+    },
+    {
+      "structure_id": "mod_222/mp-1096722",
+      "safe_name": "mod_222__mp-1096722",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_222/mp-1096722"
+    },
+    {
+      "structure_id": "mod_229/mp-1215529",
+      "safe_name": "mod_229__mp-1215529",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_229/mp-1215529"
+    },
+    {
+      "structure_id": "mod_232/mp-1224832",
+      "safe_name": "mod_232__mp-1224832",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_232/mp-1224832"
+    },
+    {
+      "structure_id": "mod_24/mp-1095924",
+      "safe_name": "mod_24__mp-1095924",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_24/mp-1095924"
+    },
+    {
+      "structure_id": "mod_241/mp-1227541",
+      "safe_name": "mod_241__mp-1227541",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_241/mp-1227541"
+    },
+    {
+      "structure_id": "mod_242/mp-1096442",
+      "safe_name": "mod_242__mp-1096442",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_242/mp-1096442"
+    },
+    {
+      "structure_id": "mod_27/mp-1056027",
+      "safe_name": "mod_27__mp-1056027",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_27/mp-1056027"
+    },
+    {
+      "structure_id": "mod_27/mp-1094427",
+      "safe_name": "mod_27__mp-1094427",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_27/mp-1094427"
+    },
+    {
+      "structure_id": "mod_272/mp-1096472",
+      "safe_name": "mod_272__mp-1096472",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_272/mp-1096472"
+    },
+    {
+      "structure_id": "mod_276/mp-1093776",
+      "safe_name": "mod_276__mp-1093776",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_276/mp-1093776"
+    },
+    {
+      "structure_id": "mod_30/mp-1009830",
+      "safe_name": "mod_30__mp-1009830",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_30/mp-1009830"
+    },
+    {
+      "structure_id": "mod_31/mp-1096231",
+      "safe_name": "mod_31__mp-1096231",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_31/mp-1096231"
+    },
+    {
+      "structure_id": "mod_32/mp-1094432",
+      "safe_name": "mod_32__mp-1094432",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_32/mp-1094432"
+    },
+    {
+      "structure_id": "mod_35/mp-1094435",
+      "safe_name": "mod_35__mp-1094435",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_35/mp-1094435"
+    },
+    {
+      "structure_id": "mod_36/mp-1095936",
+      "safe_name": "mod_36__mp-1095936",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_36/mp-1095936"
+    },
+    {
+      "structure_id": "mod_39/mp-1094439",
+      "safe_name": "mod_39__mp-1094439",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_39/mp-1094439"
+    },
+    {
+      "structure_id": "mod_39/mp-976239",
+      "safe_name": "mod_39__mp-976239",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_39/mp-976239"
+    },
+    {
+      "structure_id": "mod_60/mp-1094460",
+      "safe_name": "mod_60__mp-1094460",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_60/mp-1094460"
+    },
+    {
+      "structure_id": "mod_87/mp-1097187",
+      "safe_name": "mod_87__mp-1097187",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_87/mp-1097187"
+    },
+    {
+      "structure_id": "mod_88/mp-1094488",
+      "safe_name": "mod_88__mp-1094488",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_88/mp-1094488"
+    },
+    {
+      "structure_id": "mod_90/mp-1100190",
+      "safe_name": "mod_90__mp-1100190",
+      "ref_dir": "/small_file/home/deeph/data/MP-60k/dft/mod_90/mp-1100190"
+    }
+  ]
+}

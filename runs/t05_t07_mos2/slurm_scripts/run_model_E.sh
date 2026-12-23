@@ -1,0 +1,26 @@
+#!/bin/bash
+#SBATCH -J dhm_mos2_model_E
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+#SBATCH -p gpu
+#SBATCH -o /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/logs/model_E_%j.out
+#SBATCH -e /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/logs/model_E_%j.err
+
+set -euo pipefail
+export PYTHONPATH=/data/run01/sczd420/work/LiWensheng/deeph-metal/src:${PYTHONPATH:-}
+export OMP_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
+export MKL_NUM_THREADS=4
+cd /data/run01/sczd420/work/LiWensheng/deeph-metal
+
+echo "=== START model_E on $(hostname) at $(date) ==="
+nvidia-smi --query-gpu=index,uuid,name,memory.total,memory.free --format=csv || true
+
+/data/run01/sczd420/env/python_uv/deeph/bin/python tools/run_t05_t07_offline.py   --stage infer --version 1.2.6   --deeph-bin /data/run01/sczd420/env/python_uv/deeph/bin/deeph   --manifest-csv manifests/mos2_p0/manifest.csv   --split-json manifests/mos2_p0/split.json   --splits router_dev,calibration   --dft-root /data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft   --checkpoint /data/run01/sczd420/work/Dingwx/MoS2_train/outputs_E/2026-08-16_02-58-07/model   --action model_E --K 1 --seed 0   --batch-size 4   --work-dir /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer
+
+echo "=== EVAL model_E at $(date) ==="
+/data/run01/sczd420/env/python_uv/deeph/bin/python tools/run_t05_t07_offline.py   --stage eval   --manifest-csv manifests/mos2_p0/manifest.csv   --split-json manifests/mos2_p0/split.json   --splits router_dev,calibration   --dft-root /data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft   --pred-root /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_E_K1_s0_shard00of01/outputs   --infer-meta /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_E_K1_s0_shard00of01/infer_meta.json   --action model_E --K 1 --seed 0 --domain P0_MoS2   --kmesh 2 2 1 --smearing 0.05 --window 0.25 --tolerance-mev 10.0   --out-csv /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/results_model_E.csv   --out-json /data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/results_model_E.details.json
+
+echo "=== DONE model_E at $(date) ==="

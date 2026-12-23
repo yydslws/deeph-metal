@@ -1,0 +1,83 @@
+[system]
+note = "dhm_ood24_lbase"
+device = "gpu*1"
+float_type = "tf32"
+random_seed = 0
+log_level = "info"
+jax_memory_preallocate_percent = 70
+_is_initialized = true
+_filesystem_ready = true
+_has_logger = true
+_devices_type = "gpu"
+_devices_used_gpu_idx = [
+    0,
+]
+_devices_gpu_quantity = 1
+_devices_cpu_node_num = 1
+_devices_cpu_quantity = 128
+_np_float_type = "<class 'numpy.float32'>"
+_devices = [
+    "cuda:0",
+]
+_random_stream = "Array((), dtype=key<fry>) overlaying:\n[4165894930  804218099]"
+_jnp_float_type = "<class 'jax.numpy.float32'>"
+
+[system._sharding]
+data_way = 1
+mesh = "Mesh('data': 1, axis_types=(Auto,))"
+data_pspec = "P('data',)"
+data_2nd_pspec = "P(None, 'data')"
+trivial_pspec = "P()"
+data_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=P('data',), memory_kind=device)"
+data_2nd_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=P(None, 'data'), memory_kind=device)"
+trivial_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=P(), memory_kind=device)"
+
+[data]
+inputs_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/inputs"
+outputs_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/outputs"
+_outputs_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/outputs/2026-12-23_21-33-38"
+_log_path = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/outputs/2026-12-23_21-33-38/deepx.log"
+
+[data.dft]
+data_dir_depth = 0
+validation_check = false
+_path = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/inputs/dft"
+
+[data.graph]
+dataset_name = "dhm_ood24_lbase"
+graph_type = "S"
+storage_type = "memory"
+parallel_num = 4
+only_save_graph = false
+_path = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/inputs/graph"
+_npz_file = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/inputs/graph/dhm_ood24_lbase.infer-S.memory.npz"
+_graph_type = "infer-S"
+disk_shards_num = 1
+disk_shards_indices = ""
+disk_mem_buffer_size = 2048
+
+[data.dataloader]
+sampler_type = "by_edge"
+batch_size = 1
+edge_budget = 15000
+budget_structure_num = 32
+multi_way_jit_num = 1
+num_workers = 0
+buffer_size = 2
+grid_edge_budget = 1048576
+triad_budget = 4096
+third_center_rcut = 6.0
+async_loading = false
+
+[model]
+model_dir = "/small_file/home/deeph/work/mp12k-layer-20261217/outputs/L-base-mp12k/2026-12-17_00-08-26/model"
+load_model_type = "best"
+load_model_epoch = -1
+
+[infer]
+strategy = "standard"
+output_into = "to_output"
+standardize_gauge = true
+target_symmetrize = true
+_output_into_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/lbase_K1_s0/outputs/2026-12-23_21-33-38/dft"
+vr_grid_energy_cutoff = -1.0

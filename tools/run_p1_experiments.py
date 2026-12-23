@@ -322,6 +322,7 @@ def build_p1_experiment_matrix(
                     benchmark_steps=benchmark_steps,
                     wall_limit_sec=wall_limit_sec,
                     seed=seed,
+                    depends_on_job="T08_direct_base",
                     is_baseline=is_base,
                     meta=meta,
                 )
@@ -383,7 +384,7 @@ def build_p1_experiment_matrix(
                     benchmark_steps=benchmark_steps,
                     wall_limit_sec=wall_limit_sec,
                     seed=seed,
-                    depends_on_job="T08_direct_base" if fmode != "none" else None,
+                    depends_on_job="T08_direct_base",
                     is_baseline=is_base,
                     meta={"feedback_mode": fmode, "freeze_backbone": fmode != "none"},
                 )
@@ -457,6 +458,7 @@ def render_p1_sbatch(
     init_backbone_ckpt: Optional[str] = None,
     use_init_backbone_flag: bool = False,
     kmesh_eval: Tuple[int, int, int] = (6, 6, 6),
+    inline_eval: bool = False,
 ) -> str:
     """Render Slurm sbatch script with GPU health precheck, steady-state check, and post-train eval."""
     out_dir = f"{run_root}/{job.task_id}/{job.job_key}"
@@ -555,14 +557,15 @@ def render_p1_sbatch(
         ]
     )
 
-    # Automatic post-training FP64 spectral evaluation on router_dev (never locked_test!)
-    if phase == "train":
+    # Optional post-training FP64 spectral evaluation (default off on GPU jobs so GPUs never idle during CPU eigh!)
+    if phase == "train" and inline_eval:
         sbatch_lines.extend(
             [
                 "",
                 "# --- Post-training FP64 spectral evaluation on exported dev predictions (never locked_test) ---",
-                f"{py_quoted} - {shlex.quote(out_dir)} {shlex.quote(host_cfg['data_dir'])} {shlex.quote(host_cfg['manifest_csv'])} {shlex.quote(job.job_key)} {job.seed} {km_str} <<'PYEVAL'",
+                f"OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 {py_quoted} - {shlex.quote(out_dir)} {shlex.quote(host_cfg['data_dir'])} {shlex.quote(host_cfg['manifest_csv'])} {shlex.quote(job.job_key)} {job.seed} {km_str} {host_cfg['cpus']} <<'PYEVAL'",
                 "import csv, sys",
+                "from concurrent.futures import ProcessPoolExecutor",
                 "from pathlib import Path",
                 "from deeph_metal.physics.evaluator import (",
                 "    EvaluationConfig,",
@@ -576,10 +579,11 @@ def render_p1_sbatch(
                 "action = sys.argv[4]",
                 "seed = int(sys.argv[5])",
                 "kmesh = (int(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8]))",
+                "n_workers = max(1, int(sys.argv[9]))",
                 "pred_root = out_dir / 'exported_preds'",
                 "with manifest_p.open(encoding='utf-8', newline='') as fh:",
                 "    rows_m = {r['structure_id']: r for r in csv.DictReader(fh)}",
-                "eval_rows = []",
+                "tasks = []",
                 "if pred_root.exists():",
                 "    for pdir in sorted(pred_root.iterdir()):",
                 "        sid = pdir.name.replace('__', '/')",
@@ -588,18 +592,17 @@ def render_p1_sbatch(
                 "            continue",
                 "        ref_dir = data_dir / m.get('source_relpath', sid)",
                 "        ne = float(m['n_electrons']) if m.get('n_electrons') else None",
-                "        cfg = EvaluationConfig(kmesh=kmesh, n_electrons_override=ne)",
-                "        meta = EvaluationMetadata(",
-                "            structure_id=sid,",
-                "            parent_id=m.get('parent_id', sid),",
-                "            split=m.get('split', 'router_dev'),",
-                "            material=m.get('material', ''),",
-                "            domain='P1_mp12k',",
-                "            action=action,",
-                "            seed=seed,",
-                "        )",
-                "        res = evaluate_pair(ref_dir, pdir, pred_h_file='hamiltonians_pred.h5', config=cfg, meta=meta)",
-                "        eval_rows.append(res.row)",
+                "        tasks.append((str(ref_dir), str(pdir), sid, m.get('parent_id', sid), m.get('split', 'router_dev'), m.get('material', ''), ne))",
+                "def _run_one(item):",
+                "    ref_dir, pdir, sid, pid, split, mat, ne = item",
+                "    cfg = EvaluationConfig(kmesh=kmesh, n_electrons_override=ne)",
+                "    meta = EvaluationMetadata(structure_id=sid, parent_id=pid, split=split, material=mat, domain='P1_mp12k', action=action, seed=seed)",
+                "    return evaluate_pair(ref_dir, pdir, pred_h_file='hamiltonians_pred.h5', config=cfg, meta=meta).row",
+                "if len(tasks) > 1 and n_workers > 1:",
+                "    with ProcessPoolExecutor(max_workers=min(n_workers, len(tasks))) as ex:",
+                "        eval_rows = list(ex.map(_run_one, tasks))",
+                "else:",
+                "    eval_rows = [_run_one(t) for t in tasks]",
                 "write_results_csv(eval_rows, out_dir / 'spectral_eval.csv')",
                 "print(f'Evaluated {len(eval_rows)} structures -> {out_dir}/spectral_eval.csv')",
                 "PYEVAL",
@@ -878,6 +881,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--state-db", default="runs/state.sqlite")
     p.add_argument("--dry-run", action="store_true", help="Validate & print launch matrix + sample sbatch without submitting")
     p.add_argument("--dump-scripts-dir", default=None, help="Optional local directory to write rendered .sbatch scripts")
+    p.add_argument(
+        "--job-keys",
+        nargs="*",
+        default=None,
+        help="Optional explicit subset of job_keys to submit (e.g. representative benchmark jobs)",
+    )
+    p.add_argument(
+        "--dep-job-id",
+        default=None,
+        help="Optional existing Slurm Job ID of T08_direct_base to chain --dependency=afterok onto Wave 2 (T10/T21)",
+    )
+    p.add_argument(
+        "--inline-eval",
+        action="store_true",
+        help="Run post-training FP64 spectral eval inside GPU job (default: decoupled CPU-only eval so GPUs free immediately)",
+    )
     return p
 
 
@@ -898,6 +917,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         max_val_structures=args.max_val_structures,
         wall_limit_sec=args.wall_limit_sec,
     )
+    if args.job_keys:
+        wanted = set(args.job_keys)
+        jobs = [j for j in jobs if j.job_key in wanted]
 
     if args.phase == "eval-report":
         out = evaluate_p1_gates_and_write_report(
@@ -935,9 +957,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         init_ckpt = None
         dep_slurm_id = None
         if j.depends_on_job and args.phase == "train":
-            # T21 frozen-backbone feedback warm-starts backbone from T08_direct_base/best.ckpt
+            # T10 Route B/D fine-tuning & T21 frozen-backbone feedback warm-start from T08_direct_base/best.ckpt
             init_ckpt = f"{run_root}/T08/{j.depends_on_job}/best.ckpt"
-            dep_slurm_id = submitted_by_key.get(j.depends_on_job)
+            dep_slurm_id = submitted_by_key.get(j.depends_on_job) or args.dep_job_id
             if not has_init_backbone and not args.dry_run:
                 raise RuntimeError(
                     f"Job {j.job_key} requires `--init-backbone-from` in models/train.py "
@@ -952,6 +974,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             init_backbone_ckpt=init_ckpt,
             use_init_backbone_flag=has_init_backbone,
             kmesh_eval=kmesh_eval,
+            inline_eval=bool(args.inline_eval),
         )
         if dump_dir is not None:
             (dump_dir / f"{j.job_key}_{args.phase}.sbatch").write_text(script, encoding="utf-8")

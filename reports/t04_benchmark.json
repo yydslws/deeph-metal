@@ -1,0 +1,227 @@
+{
+  "generated_utc": "2026-12-23 08:06:55Z",
+  "python_version": "3.12.12",
+  "hardware": {
+    "hostname": "qdd10nb24a02g1",
+    "slurm_job_id": "58473",
+    "slurm_nodename": "qdd10nb24a02g1",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      {
+        "index": 0,
+        "uuid": "GPU-7ee676b6-b33e-f4d0-a231-460056d8d318",
+        "name": "NVIDIA GeForce RTX 5090",
+        "vram_total_mib": 32607,
+        "vram_free_mib": 32109,
+        "vram_used_mib": 1,
+        "pci_bus_id": "00000000:5A:00.0"
+      }
+    ],
+    "ok": true,
+    "reason": ""
+  },
+  "hdf5_io_benchmark": {
+    "skipped": true,
+    "reason": "No --sample-dirs provided",
+    "structures": []
+  },
+  "jax_benchmark": {
+    "available": true,
+    "jax_version": "0.11.0",
+    "backend": "gpu",
+    "devices": [
+      "cuda:0"
+    ],
+    "param_count": 306793,
+    "hidden_dim": 256,
+    "n_layers": 4,
+    "runs": [
+      {
+        "n_ao": 64,
+        "n_edges": 219,
+        "ok": true,
+        "fwd_compile_ms": 3443.74,
+        "fwd_median_ms": 0.086,
+        "fwd_p95_ms": 0.332,
+        "bwd_compile_ms": 6560.84,
+        "bwd_median_ms": 0.275,
+        "bwd_p95_ms": 0.382,
+        "steps": 100,
+        "vram_used_gib": 0.668,
+        "jax_peak_gib": 0.127
+      },
+      {
+        "n_ao": 256,
+        "n_edges": 877,
+        "ok": true,
+        "fwd_compile_ms": 5562.97,
+        "fwd_median_ms": 0.162,
+        "fwd_p95_ms": 0.279,
+        "bwd_compile_ms": 14116.67,
+        "bwd_median_ms": 0.316,
+        "bwd_p95_ms": 0.575,
+        "steps": 100,
+        "vram_used_gib": 0.793,
+        "jax_peak_gib": 0.129
+      },
+      {
+        "n_ao": 512,
+        "n_edges": 1755,
+        "ok": true,
+        "fwd_compile_ms": 5799.61,
+        "fwd_median_ms": 0.523,
+        "fwd_p95_ms": 0.623,
+        "bwd_compile_ms": 15730.17,
+        "bwd_median_ms": 0.334,
+        "bwd_p95_ms": 0.593,
+        "steps": 100,
+        "vram_used_gib": 0.793,
+        "jax_peak_gib": 0.13
+      },
+      {
+        "n_ao": 936,
+        "n_edges": 3209,
+        "ok": true,
+        "fwd_compile_ms": 5636.88,
+        "fwd_median_ms": 0.275,
+        "fwd_p95_ms": 0.438,
+        "bwd_compile_ms": 16668.39,
+        "bwd_median_ms": 0.644,
+        "bwd_p95_ms": 0.89,
+        "steps": 100,
+        "vram_used_gib": 0.795,
+        "jax_peak_gib": 0.148
+      },
+      {
+        "n_ao": 1536,
+        "n_edges": 5266,
+        "ok": true,
+        "fwd_compile_ms": 5661.41,
+        "fwd_median_ms": 0.34,
+        "fwd_p95_ms": 0.493,
+        "bwd_compile_ms": 16619.76,
+        "bwd_median_ms": 0.797,
+        "bwd_p95_ms": 0.931,
+        "steps": 100,
+        "vram_used_gib": 0.795,
+        "jax_peak_gib": 0.17
+      }
+    ]
+  },
+  "spectral_benchmark": {
+    "n_k_bench": 4,
+    "soft_vram_cap_gib": 25.0,
+    "max_sustainable_ao_cpu_fp64": 2048,
+    "max_sustainable_ao_gpu_c64": 2048,
+    "rows": [
+      {
+        "n_ao": 64,
+        "complex128_matrix_mib": 0.06,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 0.784,
+        "cpu_fp64_p95_ms_per_k": 130.32,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 1.368,
+        "gpu_vram_used_gib": 0.857,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 128,
+        "complex128_matrix_mib": 0.25,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 3.379,
+        "cpu_fp64_p95_ms_per_k": 172.758,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 2.022,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 256,
+        "complex128_matrix_mib": 1.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 11.957,
+        "cpu_fp64_p95_ms_per_k": 120.847,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 2.344,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 512,
+        "complex128_matrix_mib": 4.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 50.775,
+        "cpu_fp64_p95_ms_per_k": 154.836,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 4.36,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 768,
+        "complex128_matrix_mib": 9.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 125.879,
+        "cpu_fp64_p95_ms_per_k": 223.943,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 6.986,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 936,
+        "complex128_matrix_mib": 13.37,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 218.539,
+        "cpu_fp64_p95_ms_per_k": 315.349,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 8.922,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 1024,
+        "complex128_matrix_mib": 16.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 323.887,
+        "cpu_fp64_p95_ms_per_k": 412.186,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 9.762,
+        "gpu_vram_used_gib": 0.859,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 1536,
+        "complex128_matrix_mib": 36.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 1007.846,
+        "cpu_fp64_p95_ms_per_k": 1127.39,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 17.786,
+        "gpu_vram_used_gib": 1.109,
+        "gpu_error": null
+      },
+      {
+        "n_ao": 2048,
+        "complex128_matrix_mib": 64.0,
+        "cpu_fp64_ok": true,
+        "cpu_fp64_median_ms_per_k": 2226.672,
+        "cpu_fp64_p95_ms_per_k": 2278.225,
+        "cpu_error": null,
+        "gpu_c64_ok": true,
+        "gpu_c64_median_ms_per_k": 28.234,
+        "gpu_vram_used_gib": 1.109,
+        "gpu_error": null
+      }
+    ]
+  }
+}

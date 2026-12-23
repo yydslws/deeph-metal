@@ -1,0 +1,3394 @@
+{
+  "domain": "ood24",
+  "elapsed_s": 148.37,
+  "n_structures_per_action": 100,
+  "n_dev": 60,
+  "n_cal": 40,
+  "locked_test_accessed": false,
+  "action_stats": {
+    "adamw": {
+      "n_total": 100,
+      "n_valid_ew": 94,
+      "h_mae_raw_mean_meV": 94.72440379690435,
+      "h_mae_aligned_mean_meV": 4.788266005495554,
+      "ew_mean_meV": 30.175111100619443,
+      "ew_median_meV": 6.623405590782515,
+      "ew_p95_mean_meV": 65.38170868201065,
+      "fail_rate_10meV": 0.3617021276595745,
+      "fail_rate_5meV": 0.7553191489361702,
+      "fail_rate_20meV": 0.23404255319148937,
+      "model_ms_mean": 860.3599358722568,
+      "gpu_uuid": "GPU-81a6acc7-53ae-4f84-f32d-f9c55b7c89c8"
+    },
+    "d128": {
+      "n_total": 100,
+      "n_valid_ew": 94,
+      "h_mae_raw_mean_meV": 94.88505343680346,
+      "h_mae_aligned_mean_meV": 4.678857584231028,
+      "ew_mean_meV": 22.361617781772633,
+      "ew_median_meV": 4.1247227195493,
+      "ew_p95_mean_meV": 44.75445464435555,
+      "fail_rate_10meV": 0.2127659574468085,
+      "fail_rate_5meV": 0.3829787234042553,
+      "fail_rate_20meV": 0.1595744680851064,
+      "model_ms_mean": 856.9262719899416,
+      "gpu_uuid": "GPU-81a6acc7-53ae-4f84-f32d-f9c55b7c89c8"
+    },
+    "prefix": {
+      "n_total": 100,
+      "n_valid_ew": 94,
+      "h_mae_raw_mean_meV": 94.70317733147458,
+      "h_mae_aligned_mean_meV": 4.88297497021685,
+      "ew_mean_meV": 22.482542256496625,
+      "ew_median_meV": 3.87319859144986,
+      "ew_p95_mean_meV": 43.8601368142829,
+      "fail_rate_10meV": 0.20212765957446807,
+      "fail_rate_5meV": 0.40425531914893614,
+      "fail_rate_20meV": 0.18085106382978725,
+      "model_ms_mean": 943.503328114748,
+      "gpu_uuid": "GPU-7ee676b6-b33e-f4d0-a231-460056d8d318"
+    },
+    "lbase": {
+      "n_total": 100,
+      "n_valid_ew": 94,
+      "h_mae_raw_mean_meV": 96.02695905896924,
+      "h_mae_aligned_mean_meV": 11.29111328757219,
+      "ew_mean_meV": 31.478531388595908,
+      "ew_median_meV": 4.165806181282166,
+      "ew_p95_mean_meV": 63.62601197253063,
+      "fail_rate_10meV": 0.26595744680851063,
+      "fail_rate_5meV": 0.39361702127659576,
+      "fail_rate_20meV": 0.24468085106382978,
+      "model_ms_mean": 1020.18689583987,
+      "gpu_uuid": "GPU-7ee676b6-b33e-f4d0-a231-460056d8d318"
+    }
+  },
+  "t06_counterexamples_all": {
+    "n_valid": 376,
+    "tolerance_meV": 10.0,
+    "low_hmae_threshold_meV": 0.5234050862337724,
+    "n_counterexamples": 0,
+    "n_well_conditioned_counterexamples": 0,
+    "n_ill_conditioned_counterexamples": 0,
+    "counterexamples": [],
+    "well_conditioned_counterexamples": [],
+    "ill_conditioned_counterexamples": [],
+    "spearman_hmae_ew": 0.7392387832270444
+  },
+  "t06_counterexamples_prefix": {
+    "n_valid": 94,
+    "tolerance_meV": 10.0,
+    "low_hmae_threshold_meV": 0.45414812232029333,
+    "n_counterexamples": 0,
+    "n_well_conditioned_counterexamples": 0,
+    "n_ill_conditioned_counterexamples": 0,
+    "counterexamples": [],
+    "well_conditioned_counterexamples": [],
+    "ill_conditioned_counterexamples": [],
+    "spearman_hmae_ew": 0.603222194126359
+  },
+  "t06_regression": {
+    "target": "E_W_meV",
+    "n_samples": 344,
+    "status": "ok",
+    "r2": 0.5838443104752168,
+    "adj_r2": 0.5764350103649833,
+    "features": {
+      "intra_gap_min_meV": {
+        "std_beta": 0.10216309003488744,
+        "std_err": 0.03822981282128252,
+        "t_stat": 2.6723408380909803,
+        "p_value": 0.007898556070657424,
+        "partial_r2": 0.020751369755735116,
+        "spearman_r": -0.14740916671587112
+      },
+      "inter_gap_min_meV": {
+        "std_beta": 0.0816535763057466,
+        "std_err": 0.04604091084969921,
+        "t_stat": 1.7735004542439465,
+        "p_value": 0.07704886402510716,
+        "partial_r2": 0.009246941896592937,
+        "spearman_r": 0.37903512843472104
+      },
+      "log10_cond_S_max": {
+        "std_beta": -0.2095734974938802,
+        "std_err": 0.059986781515082556,
+        "t_stat": -3.4936613067194955,
+        "p_value": 0.0005400286502094328,
+        "partial_r2": 0.034952666575043374,
+        "spearman_r": -0.42388463715601005
+      },
+      "delta_A_norm_eV": {
+        "std_beta": 0.06288515500059819,
+        "std_err": 0.04080026296652921,
+        "t_stat": 1.5412928846117115,
+        "p_value": 0.12418395992256437,
+        "partial_r2": 0.006999866430761082,
+        "spearman_r": -0.15379878370530645
+      },
+      "dos_at_ef": {
+        "std_beta": 0.6586669760620526,
+        "std_err": 0.04598030932298512,
+        "t_stat": 14.324979230463576,
+        "p_value": 1.1112018780193265e-36,
+        "partial_r2": 0.37846389947898523,
+        "spearman_r": 0.2587658518989689
+      },
+      "n_atoms": {
+        "std_beta": 0.06099745219570893,
+        "std_err": 0.044612889007471034,
+        "t_stat": 1.3672607525034768,
+        "p_value": 0.17245483346584387,
+        "partial_r2": 0.005516585311315642,
+        "spearman_r": -0.3488220531405699
+      }
+    }
+  },
+  "t06_perturb_cases": [],
+  "t07_replays": {
+    "adamw_to_prefix": {
+      "n_paired": 94,
+      "route_a_gate_sequential": {
+        "passed": false,
+        "risk_criterion_met": false,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.05263157894736836,
+        "best_abs_risk_drop": 0.010638297872340413,
+        "best_risk_budget": 7039.540299141502,
+        "best_time_saving": 0.0,
+        "best_time_risk": NaN,
+        "reason": "oracle_below_gate: best_rel_red=5.3%, best_abs_drop=1.06pp, best_time_saving=0.0%",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 16,
+            "unfixable": 18,
+            "harmed": 1,
+            "already_ok": 59
+          },
+          "r_a": 0.3617021276595745,
+          "r_b": 0.20212765957446807,
+          "p_fix": 0.1702127659574468,
+          "p_harm": 0.010638297872340425,
+          "net_prob_gain": 0.1595744680851064,
+          "mean_continuous_gain_meV": 7.692568844122821,
+          "median_continuous_gain_meV": 2.4787467543940034
+        },
+        "fixed_envelope": [
+          [
+            6057.003134732392,
+            0.3617021276595745
+          ],
+          [
+            6169.682893358329,
+            0.20212765957446807
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "sequential",
+          "objective": "binary",
+          "base_cost_per_structure": 6057.003134732392,
+          "base_risk": 0.3617021276595745,
+          "base_mean_E_W_meV": 30.175111100619446,
+          "points": [
+            {
+              "budget_per_structure": 6057.003134732392,
+              "actual_cost_per_structure": 6057.003134732392,
+              "upgrade_fraction": 0.0,
+              "risk": 0.3617021276595745,
+              "mean_E_W_meV": 30.175111100619446,
+              "failures_avoided": 0.0
+            },
+            {
+              "budget_per_structure": 6211.24520706635,
+              "actual_cost_per_structure": 6175.534004592039,
+              "upgrade_fraction": 0.0425531914893617,
+              "risk": 0.3191489361702128,
+              "mean_E_W_meV": 29.425589622188845,
+              "failures_avoided": 4.0
+            },
+            {
+              "budget_per_structure": 6365.487279400309,
+              "actual_cost_per_structure": 6364.295014861892,
+              "upgrade_fraction": 0.0851063829787234,
+              "risk": 0.2765957446808511,
+              "mean_E_W_meV": 28.151906840768145,
+              "failures_avoided": 8.0
+            },
+            {
+              "budget_per_structure": 6519.729351734267,
+              "actual_cost_per_structure": 6500.249579229412,
+              "upgrade_fraction": 0.10638297872340426,
+              "risk": 0.2553191489361702,
+              "mean_E_W_meV": 28.044797702005717,
+              "failures_avoided": 10.0
+            },
+            {
+              "budget_per_structure": 6673.971424068225,
+              "actual_cost_per_structure": 6654.004706512899,
+              "upgrade_fraction": 0.1276595744680851,
+              "risk": 0.23404255319148937,
+              "mean_E_W_meV": 27.857636764534323,
+              "failures_avoided": 12.0
+            },
+            {
+              "budget_per_structure": 6828.213496402183,
+              "actual_cost_per_structure": 6826.388661944644,
+              "upgrade_fraction": 0.14893617021276595,
+              "risk": 0.2127659574468085,
+              "mean_E_W_meV": 27.283362997910274,
+              "failures_avoided": 14.0
+            },
+            {
+              "budget_per_structure": 6982.455568736142,
+              "actual_cost_per_structure": 6928.721463051724,
+              "upgrade_fraction": 0.1595744680851064,
+              "risk": 0.20212765957446807,
+              "mean_E_W_meV": 27.238245757940867,
+              "failures_avoided": 15.0
+            },
+            {
+              "budget_per_structure": 7136.6976410701,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 7290.939713404058,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 7445.1817857380165,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 7599.423858071975,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 7753.665930405933,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 7907.908002739891,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8062.15007507385,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8216.392147407807,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8370.634219741765,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8524.876292075724,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8679.118364409682,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8833.36043674364,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 8987.602509077598,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9141.844581411557,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9296.086653745515,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9450.328726079473,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9604.570798413431,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9758.81287074739,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 9913.054943081348,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10067.297015415306,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10221.539087749265,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10375.781160083223,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10530.023232417181,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10684.26530475114,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10838.507377085098,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 10992.749449419056,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11146.991521753014,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11301.233594086973,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11455.47566642093,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11609.717738754889,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11763.959811088847,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 11918.201883422806,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 12072.443955756764,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 12226.686028090722,
+              "actual_cost_per_structure": 7039.540299141502,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            }
+          ]
+        }
+      },
+      "route_a_gate_incremental": {
+        "passed": true,
+        "risk_criterion_met": true,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.4250397315634813,
+        "best_abs_risk_drop": 0.14155862824479853,
+        "best_risk_budget": 6077.236580344591,
+        "best_time_saving": 0.015466891262898066,
+        "best_time_risk": 0.20212765957446807,
+        "reason": "risk_reduction_ok (rel=42.5% >= 20%, abs=14.16pp >= 2.0pp)",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 16,
+            "unfixable": 18,
+            "harmed": 1,
+            "already_ok": 59
+          },
+          "r_a": 0.3617021276595745,
+          "r_b": 0.20212765957446807,
+          "p_fix": 0.1702127659574468,
+          "p_harm": 0.010638297872340425,
+          "net_prob_gain": 0.1595744680851064,
+          "mean_continuous_gain_meV": 7.692568844122821,
+          "median_continuous_gain_meV": 2.4787467543940034
+        },
+        "fixed_envelope": [
+          [
+            6057.003134732392,
+            0.3617021276595745
+          ],
+          [
+            6169.682893358329,
+            0.20212765957446807
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "incremental",
+          "objective": "binary",
+          "base_cost_per_structure": 6057.003134732392,
+          "base_risk": 0.3617021276595745,
+          "base_mean_E_W_meV": 30.175111100619446,
+          "points": [
+            {
+              "budget_per_structure": 6057.003134732392,
+              "actual_cost_per_structure": 6057.003134732392,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.3404255319148936,
+              "mean_E_W_meV": 30.05022708404474,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6060.225142681436,
+              "actual_cost_per_structure": 6059.981688928017,
+              "upgrade_fraction": 0.07446808510638298,
+              "risk": 0.2872340425531915,
+              "mean_E_W_meV": 28.66388178764047,
+              "failures_avoided": 7.0
+            },
+            {
+              "budget_per_structure": 6063.44715063048,
+              "actual_cost_per_structure": 6063.446700851176,
+              "upgrade_fraction": 0.10638297872340426,
+              "risk": 0.2553191489361702,
+              "mean_E_W_meV": 28.47068878398601,
+              "failures_avoided": 10.0
+            },
+            {
+              "budget_per_structure": 6066.669158579524,
+              "actual_cost_per_structure": 6066.215901133862,
+              "upgrade_fraction": 0.1276595744680851,
+              "risk": 0.23404255319148937,
+              "mean_E_W_meV": 28.081271573620263,
+              "failures_avoided": 12.0
+            },
+            {
+              "budget_per_structure": 6069.891166528568,
+              "actual_cost_per_structure": 6068.536313102046,
+              "upgrade_fraction": 0.13829787234042554,
+              "risk": 0.22340425531914893,
+              "mean_E_W_meV": 28.02403013581455,
+              "failures_avoided": 13.0
+            },
+            {
+              "budget_per_structure": 6073.113174477612,
+              "actual_cost_per_structure": 6071.3922353524795,
+              "upgrade_fraction": 0.14893617021276595,
+              "risk": 0.2127659574468085,
+              "mean_E_W_meV": 26.981059448128498,
+              "failures_avoided": 14.0
+            },
+            {
+              "budget_per_structure": 6076.335182426656,
+              "actual_cost_per_structure": 6074.257078920194,
+              "upgrade_fraction": 0.1595744680851064,
+              "risk": 0.20212765957446807,
+              "mean_E_W_meV": 26.46472787016053,
+              "failures_avoided": 15.0
+            },
+            {
+              "budget_per_structure": 6079.5571903757,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6082.779198324743,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6086.001206273788,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6089.223214222831,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6092.445222171876,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6095.667230120919,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6098.8892380699635,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6102.111246019007,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6105.333253968051,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6108.555261917095,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6111.777269866139,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6114.999277815183,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6118.221285764227,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6121.443293713271,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6124.665301662315,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6127.887309611358,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6131.109317560403,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6134.331325509446,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6137.553333458491,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6140.775341407535,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6143.9973493565785,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6147.219357305623,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6150.441365254666,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6153.663373203711,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6156.885381152754,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6160.107389101799,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6163.329397050842,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6166.5514049998865,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6169.77341294893,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6172.995420897974,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6176.217428847018,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6179.439436796062,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6182.661444745106,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            },
+            {
+              "budget_per_structure": 6185.88345269415,
+              "actual_cost_per_structure": 6077.236580344591,
+              "upgrade_fraction": 0.1702127659574468,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 26.366250689830352,
+              "failures_avoided": 16.0
+            }
+          ]
+        }
+      },
+      "bootstrap_ea_minus_eb": {
+        "point_estimate": 7.692568844122821,
+        "ci_low": 0.5651142958459991,
+        "ci_high": 15.03778201104045,
+        "std_error": 3.757800641036942,
+        "p_positive": 0.9825,
+        "n_samples": 94,
+        "n_groups": 94,
+        "n_resamples": 2000,
+        "exploratory_only": false
+      }
+    },
+    "d128_to_prefix": {
+      "n_paired": 94,
+      "route_a_gate_sequential": {
+        "passed": false,
+        "risk_criterion_met": false,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.05263157894736836,
+        "best_abs_risk_drop": 0.010638297872340413,
+        "best_risk_budget": 6207.140779588768,
+        "best_time_saving": 0.0,
+        "best_time_risk": NaN,
+        "reason": "oracle_below_gate: best_rel_red=5.3%, best_abs_drop=1.06pp, best_time_saving=0.0%",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 2,
+            "unfixable": 18,
+            "harmed": 1,
+            "already_ok": 73
+          },
+          "r_a": 0.2127659574468085,
+          "r_b": 0.20212765957446807,
+          "p_fix": 0.02127659574468085,
+          "p_harm": 0.010638297872340425,
+          "net_prob_gain": 0.010638297872340425,
+          "mean_continuous_gain_meV": -0.12092447472399753,
+          "median_continuous_gain_meV": -0.14205919926510446
+        },
+        "fixed_envelope": [
+          [
+            6068.162493071658,
+            0.2127659574468085
+          ],
+          [
+            6169.682893358329,
+            0.20212765957446807
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "sequential",
+          "objective": "binary",
+          "base_cost_per_structure": 6068.162493071658,
+          "base_risk": 0.2127659574468085,
+          "base_mean_E_W_meV": 22.36161778177263,
+          "points": [
+            {
+              "budget_per_structure": 6068.162493071658,
+              "actual_cost_per_structure": 6068.162493071658,
+              "upgrade_fraction": 0.0,
+              "risk": 0.2127659574468085,
+              "mean_E_W_meV": 22.36161778177263,
+              "failures_avoided": 0.0
+            },
+            {
+              "budget_per_structure": 6222.404565405615,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6376.646637739574,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6530.888710073532,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6685.13078240749,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6839.3728547414485,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6993.614927075407,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7147.856999409365,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7302.099071743323,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7456.341144077282,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7610.58321641124,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7764.825288745198,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 7919.067361079156,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8073.309433413115,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8227.551505747073,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8381.793578081031,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8536.03565041499,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8690.277722748948,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8844.519795082906,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 8998.761867416864,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9153.003939750823,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9307.24601208478,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9461.48808441874,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9615.730156752697,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9769.972229086656,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 9924.214301420614,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10078.456373754572,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10232.69844608853,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10386.940518422489,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10541.182590756447,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10695.424663090405,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 10849.666735424364,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11003.908807758322,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11158.15088009228,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11312.392952426238,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11466.635024760197,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11620.877097094153,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11775.119169428111,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 11929.36124176207,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 12083.603314096028,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 12237.845386429986,
+              "actual_cost_per_structure": 6207.140779588768,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            }
+          ]
+        }
+      },
+      "route_a_gate_incremental": {
+        "passed": false,
+        "risk_criterion_met": false,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.0978202642660317,
+        "best_abs_risk_drop": 0.020762536802710174,
+        "best_risk_budget": 6073.06811521028,
+        "best_time_saving": 0.016250380319385138,
+        "best_time_risk": 0.20212765957446807,
+        "reason": "oracle_below_gate: best_rel_red=9.8%, best_abs_drop=2.08pp, best_time_saving=1.6%",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 2,
+            "unfixable": 18,
+            "harmed": 1,
+            "already_ok": 73
+          },
+          "r_a": 0.2127659574468085,
+          "r_b": 0.20212765957446807,
+          "p_fix": 0.02127659574468085,
+          "p_harm": 0.010638297872340425,
+          "net_prob_gain": 0.010638297872340425,
+          "mean_continuous_gain_meV": -0.12092447472399753,
+          "median_continuous_gain_meV": -0.14205919926510446
+        },
+        "fixed_envelope": [
+          [
+            6068.162493071658,
+            0.2127659574468085
+          ],
+          [
+            6169.682893358329,
+            0.20212765957446807
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "incremental",
+          "objective": "binary",
+          "base_cost_per_structure": 6068.162493071658,
+          "base_risk": 0.2127659574468085,
+          "base_mean_E_W_meV": 22.36161778177263,
+          "points": [
+            {
+              "budget_per_structure": 6068.162493071658,
+              "actual_cost_per_structure": 6068.162493071658,
+              "upgrade_fraction": 0.0,
+              "risk": 0.2127659574468085,
+              "mean_E_W_meV": 22.36161778177263,
+              "failures_avoided": 0.0
+            },
+            {
+              "budget_per_structure": 6071.080596918478,
+              "actual_cost_per_structure": 6069.423199891252,
+              "upgrade_fraction": 0.010638297872340425,
+              "risk": 0.20212765957446807,
+              "mean_E_W_meV": 21.89166416105819,
+              "failures_avoided": 1.0
+            },
+            {
+              "budget_per_structure": 6073.998700765298,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6076.9168046121185,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6079.834908458939,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6082.7530123057595,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6085.67111615258,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6088.5892199994005,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6091.507323846221,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6094.4254276930415,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6097.343531539862,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6100.261635386682,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6103.179739233503,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6106.097843080323,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6109.015946927144,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6111.934050773964,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6114.852154620784,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6117.770258467604,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6120.688362314425,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6123.606466161245,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6126.524570008066,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6129.442673854886,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6132.360777701707,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6135.278881548527,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6138.196985395348,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6141.115089242168,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6144.033193088989,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6146.951296935809,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6149.86940078263,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6152.78750462945,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6155.705608476271,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6158.623712323091,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6161.541816169911,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6164.459920016731,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6167.378023863552,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6170.296127710372,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6173.214231557193,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6176.132335404013,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6179.050439250834,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6181.968543097654,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            },
+            {
+              "budget_per_structure": 6184.886646944475,
+              "actual_cost_per_structure": 6073.06811521028,
+              "upgrade_fraction": 0.02127659574468085,
+              "risk": 0.19148936170212766,
+              "mean_E_W_meV": 21.856937309964582,
+              "failures_avoided": 2.0
+            }
+          ]
+        }
+      },
+      "bootstrap_ea_minus_eb": {
+        "point_estimate": -0.12092447472399753,
+        "ci_low": -4.470186220151887,
+        "ci_high": 4.28674532048387,
+        "std_error": 2.208689520132229,
+        "p_positive": 0.515,
+        "n_samples": 94,
+        "n_groups": 94,
+        "n_resamples": 2000,
+        "exploratory_only": false
+      }
+    },
+    "adamw_to_lbase": {
+      "n_paired": 94,
+      "route_a_gate_sequential": {
+        "passed": false,
+        "risk_criterion_met": false,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.08000000000000002,
+        "best_abs_risk_drop": 0.021276595744680854,
+        "best_risk_budget": 6764.006433145718,
+        "best_time_saving": 0.0,
+        "best_time_risk": NaN,
+        "reason": "oracle_below_gate: best_rel_red=8.0%, best_abs_drop=2.13pp, best_time_saving=0.0%",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 11,
+            "unfixable": 23,
+            "harmed": 2,
+            "already_ok": 58
+          },
+          "r_a": 0.3617021276595745,
+          "r_b": 0.26595744680851063,
+          "p_fix": 0.11702127659574468,
+          "p_harm": 0.02127659574468085,
+          "net_prob_gain": 0.09574468085106383,
+          "mean_continuous_gain_meV": -1.3034202879764567,
+          "median_continuous_gain_meV": 1.825057656535572
+        },
+        "fixed_envelope": [
+          [
+            6035.974499411247,
+            0.26595744680851063
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "sequential",
+          "objective": "binary",
+          "base_cost_per_structure": 6057.003134732392,
+          "base_risk": 0.3617021276595745,
+          "base_mean_E_W_meV": 30.175111100619446,
+          "points": [
+            {
+              "budget_per_structure": 6057.003134732392,
+              "actual_cost_per_structure": 6057.003134732392,
+              "upgrade_fraction": 0.0,
+              "risk": 0.3617021276595745,
+              "mean_E_W_meV": 30.175111100619446,
+              "failures_avoided": 0.0
+            },
+            {
+              "budget_per_structure": 6207.902497217673,
+              "actual_cost_per_structure": 6183.206164159594,
+              "upgrade_fraction": 0.031914893617021274,
+              "risk": 0.32978723404255317,
+              "mean_E_W_meV": 28.20032133413216,
+              "failures_avoided": 3.0
+            },
+            {
+              "budget_per_structure": 6358.801859702955,
+              "actual_cost_per_structure": 6303.543932168804,
+              "upgrade_fraction": 0.05319148936170213,
+              "risk": 0.30851063829787234,
+              "mean_E_W_meV": 27.673919173624498,
+              "failures_avoided": 5.0
+            },
+            {
+              "budget_per_structure": 6509.701222188236,
+              "actual_cost_per_structure": 6508.208128978756,
+              "upgrade_fraction": 0.0851063829787234,
+              "risk": 0.2765957446808511,
+              "mean_E_W_meV": 27.517914359838326,
+              "failures_avoided": 8.0
+            },
+            {
+              "budget_per_structure": 6660.600584673517,
+              "actual_cost_per_structure": 6582.342183734588,
+              "upgrade_fraction": 0.09574468085106383,
+              "risk": 0.26595744680851063,
+              "mean_E_W_meV": 27.43274012764438,
+              "failures_avoided": 9.0
+            },
+            {
+              "budget_per_structure": 6811.499947158798,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6962.399309644079,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7113.29867212936,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7264.198034614642,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7415.097397099923,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7565.996759585204,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7716.896122070485,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 7867.795484555766,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8018.694847041047,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8169.594209526329,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8320.49357201161,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8471.392934496891,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8622.292296982172,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8773.191659467453,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 8924.091021952734,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9074.990384438015,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9225.889746923296,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9376.789109408577,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9527.68847189386,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9678.587834379141,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9829.487196864422,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 9980.386559349703,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10131.285921834984,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10282.185284320265,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10433.084646805546,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10583.984009290827,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10734.883371776108,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 10885.78273426139,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11036.68209674667,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11187.581459231953,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11338.480821717234,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11489.380184202515,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11640.279546687796,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11791.178909173077,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 11942.078271658358,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 12092.977634143639,
+              "actual_cost_per_structure": 6764.006433145718,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            }
+          ]
+        }
+      },
+      "route_a_gate_incremental": {
+        "passed": false,
+        "risk_criterion_met": false,
+        "time_criterion_met": false,
+        "best_rel_risk_reduction": 0.08000000000000002,
+        "best_abs_risk_drop": 0.021276595744680854,
+        "best_risk_budget": 6069.670755768869,
+        "best_time_saving": 0.0,
+        "best_time_risk": NaN,
+        "reason": "oracle_below_gate: best_rel_red=8.0%, best_abs_drop=2.13pp, best_time_saving=0.0%",
+        "four_cell": {
+          "n": 94,
+          "tolerance_meV": 10.0,
+          "counts": {
+            "fixable": 11,
+            "unfixable": 23,
+            "harmed": 2,
+            "already_ok": 58
+          },
+          "r_a": 0.3617021276595745,
+          "r_b": 0.26595744680851063,
+          "p_fix": 0.11702127659574468,
+          "p_harm": 0.02127659574468085,
+          "net_prob_gain": 0.09574468085106383,
+          "mean_continuous_gain_meV": -1.3034202879764567,
+          "median_continuous_gain_meV": 1.825057656535572
+        },
+        "fixed_envelope": [
+          [
+            6035.974499411247,
+            0.26595744680851063
+          ]
+        ],
+        "oracle_curve": {
+          "n": 94,
+          "cost_mode": "incremental",
+          "objective": "binary",
+          "base_cost_per_structure": 6057.003134732392,
+          "base_risk": 0.3617021276595745,
+          "base_mean_E_W_meV": 30.175111100619446,
+          "points": [
+            {
+              "budget_per_structure": 6057.003134732392,
+              "actual_cost_per_structure": 6057.003134732392,
+              "upgrade_fraction": 0.0425531914893617,
+              "risk": 0.3191489361702128,
+              "mean_E_W_meV": 29.5136147924741,
+              "failures_avoided": 4.0
+            },
+            {
+              "budget_per_structure": 6060.876161613641,
+              "actual_cost_per_structure": 6059.021243127261,
+              "upgrade_fraction": 0.07446808510638298,
+              "risk": 0.2872340425531915,
+              "mean_E_W_meV": 29.333723897883825,
+              "failures_avoided": 7.0
+            },
+            {
+              "budget_per_structure": 6064.749188494889,
+              "actual_cost_per_structure": 6063.448337368033,
+              "upgrade_fraction": 0.09574468085106383,
+              "risk": 0.26595744680851063,
+              "mean_E_W_meV": 28.404144664330484,
+              "failures_avoided": 9.0
+            },
+            {
+              "budget_per_structure": 6068.622215376136,
+              "actual_cost_per_structure": 6066.555779864021,
+              "upgrade_fraction": 0.10638297872340426,
+              "risk": 0.2553191489361702,
+              "mean_E_W_meV": 28.352814015267647,
+              "failures_avoided": 10.0
+            },
+            {
+              "budget_per_structure": 6072.495242257384,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6076.368269138633,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6080.241296019881,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6084.114322901129,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6087.987349782376,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6091.860376663625,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6095.733403544873,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6099.606430426121,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6103.47945730737,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6107.352484188617,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6111.225511069865,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6115.098537951113,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6118.971564832362,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6122.84459171361,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6126.717618594857,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6130.590645476105,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6134.463672357354,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6138.336699238602,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6142.20972611985,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6146.082753001098,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6149.955779882346,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6153.828806763594,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6157.701833644842,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6161.574860526091,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6165.447887407338,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6169.320914288586,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6173.193941169835,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6177.066968051083,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6180.939994932331,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6184.813021813578,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6188.686048694827,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6192.559075576075,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6196.432102457323,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6200.305129338571,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6204.178156219819,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6208.051183101067,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            },
+            {
+              "budget_per_structure": 6211.924209982315,
+              "actual_cost_per_structure": 6069.670755768869,
+              "upgrade_fraction": 0.11702127659574468,
+              "risk": 0.24468085106382978,
+              "mean_E_W_meV": 27.307603482333697,
+              "failures_avoided": 11.0
+            }
+          ]
+        }
+      },
+      "bootstrap_ea_minus_eb": {
+        "point_estimate": -1.3034202879764567,
+        "ci_low": -12.411805427551311,
+        "ci_high": 8.01744305688651,
+        "std_error": 5.325027005407382,
+        "p_positive": 0.413,
+        "n_samples": 94,
+        "n_groups": 94,
+        "n_resamples": 2000,
+        "exploratory_only": false
+      }
+    }
+  },
+  "t11_route_c": {
+    "adamw": {
+      "score_feature": "disagree_adamw_d128_meV",
+      "n_cal": 40,
+      "n_dev": 60,
+      "dev_base_fail_rate_10meV": 0.35,
+      "dev_spearman_disagreement_vs_ew": NaN,
+      "dev_spearman_logcondS_vs_ew": NaN,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        }
+      },
+      "condS_selective_5pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.05,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 40,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 60,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    },
+    "d128": {
+      "score_feature": "disagree_d128_prefix_meV",
+      "n_cal": 40,
+      "n_dev": 60,
+      "dev_base_fail_rate_10meV": 0.21666666666666667,
+      "dev_spearman_disagreement_vs_ew": NaN,
+      "dev_spearman_logcondS_vs_ew": NaN,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        }
+      },
+      "condS_selective_5pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.05,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 40,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 60,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    },
+    "prefix": {
+      "score_feature": "disagree_prefix_lbase_meV",
+      "n_cal": 40,
+      "n_dev": 60,
+      "dev_base_fail_rate_10meV": 0.21666666666666667,
+      "dev_spearman_disagreement_vs_ew": NaN,
+      "dev_spearman_logcondS_vs_ew": NaN,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 40,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 60,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        }
+      },
+      "condS_selective_5pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.05,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 40,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 60,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    }
+  },
+  "t11_ablation_adamw_to_prefix": [
+    {
+      "stage": "geometry",
+      "added_features": [
+        "n_orb"
+      ],
+      "active_features": [
+        "n_orb"
+      ],
+      "status": "ok",
+      "metrics_by_model": {
+        "logistic": {
+          "auroc_r_a": 0.6272058823529412,
+          "auroc_p_fix": 0.34375,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.23337204935003286,
+          "rmse_cont_gain_meV": 40.85001983836252,
+          "spearman_cont_gain": 0.08089303110610231
+        },
+        "gbdt": {
+          "auroc_r_a": 0.6620098039215686,
+          "auroc_p_fix": 0.4186698717948718,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.19926468372699352,
+          "rmse_cont_gain_meV": 36.6686014533711,
+          "spearman_cont_gain": 0.05606285346024667
+        }
+      }
+    },
+    {
+      "stage": "D_M",
+      "added_features": [
+        "D_M"
+      ],
+      "active_features": [
+        "n_orb",
+        "D_M"
+      ],
+      "status": "ok",
+      "metrics_by_model": {
+        "logistic": {
+          "auroc_r_a": 0.807843137254902,
+          "auroc_p_fix": 0.43990384615384615,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.13586520086098589,
+          "rmse_cont_gain_meV": 43.86430945677395,
+          "spearman_cont_gain": -0.048224542137774086
+        },
+        "gbdt": {
+          "auroc_r_a": 0.8889705882352941,
+          "auroc_p_fix": 0.7019230769230769,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.11370539253751513,
+          "rmse_cont_gain_meV": 39.94725027301805,
+          "spearman_cont_gain": 0.04783060074969906
+        }
+      }
+    },
+    {
+      "stage": "cond_S",
+      "added_features": [
+        "cond_S_max"
+      ],
+      "active_features": [
+        "n_orb",
+        "D_M",
+        "cond_S_max"
+      ],
+      "status": "ok",
+      "metrics_by_model": {
+        "logistic": {
+          "auroc_r_a": 0.7705882352941177,
+          "auroc_p_fix": 0.4791666666666667,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.13764665117650324,
+          "rmse_cont_gain_meV": 42.97368319175748,
+          "spearman_cont_gain": 0.058050066828017194
+        },
+        "gbdt": {
+          "auroc_r_a": 0.8889705882352941,
+          "auroc_p_fix": 0.7127403846153846,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.11416506375582801,
+          "rmse_cont_gain_meV": 38.525476193951526,
+          "spearman_cont_gain": 0.015258428739073732
+        }
+      }
+    },
+    {
+      "stage": "coarse_spectral",
+      "added_features": [],
+      "active_features": [
+        "n_orb",
+        "D_M",
+        "cond_S_max"
+      ],
+      "status": "ok",
+      "metrics_by_model": {
+        "logistic": {
+          "auroc_r_a": 0.7705882352941177,
+          "auroc_p_fix": 0.4791666666666667,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.13764665117650324,
+          "rmse_cont_gain_meV": 42.97368319175748,
+          "spearman_cont_gain": 0.058050066828017194
+        },
+        "gbdt": {
+          "auroc_r_a": 0.8889705882352941,
+          "auroc_p_fix": 0.7127403846153846,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.11416506375582801,
+          "rmse_cont_gain_meV": 38.525476193951526,
+          "spearman_cont_gain": 0.015258428739073732
+        }
+      }
+    },
+    {
+      "stage": "projected_divergence",
+      "added_features": [],
+      "active_features": [
+        "n_orb",
+        "D_M",
+        "cond_S_max"
+      ],
+      "status": "ok",
+      "metrics_by_model": {
+        "logistic": {
+          "auroc_r_a": 0.7705882352941177,
+          "auroc_p_fix": 0.4791666666666667,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.13764665117650324,
+          "rmse_cont_gain_meV": 42.97368319175748,
+          "spearman_cont_gain": 0.058050066828017194
+        },
+        "gbdt": {
+          "auroc_r_a": 0.8889705882352941,
+          "auroc_p_fix": 0.7127403846153846,
+          "auroc_p_harm": 0.0967741935483871,
+          "brier_r_a": 0.11416506375582801,
+          "rmse_cont_gain_meV": 38.525476193951526,
+          "spearman_cont_gain": 0.015258428739073732
+        }
+      }
+    }
+  ],
+  "figures": {
+    "results_csv": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/results.csv",
+    "n_rows": 400,
+    "tolerance_meV": 10.0,
+    "figures": {
+      "fig1_hmae_vs_ew": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig1_hmae_vs_ew.png",
+        "status": "rendered",
+        "n_points": 376,
+        "materials": [
+          "Al-Ca-Cu",
+          "Al-Ca-Li",
+          "Al-Ca-Mg",
+          "Al-Ca-Zn",
+          "Al-Cu-Mg",
+          "Al-Ga-Li",
+          "Al-Li",
+          "Al-Li-Mg",
+          "Al-Li-Zn",
+          "Be-Cu-Li",
+          "Be-Na",
+          "Be-Zn",
+          "Ca",
+          "Ca-Ga-Li",
+          "Ca-Li-Mg",
+          "Ca-Li-Zn",
+          "Ca-Mg",
+          "Ca-Mg-Zn",
+          "Cu-Ga",
+          "Cu-Ga-Li",
+          "Cu-Ga-Mg",
+          "Cu-Li-Zn",
+          "Cu-Mg-Zn",
+          "Cu-Zn",
+          "Ga-Li-Mg",
+          "Ga-Li-Zn",
+          "Ga-Mg",
+          "Ga-Mg-Zn",
+          "K",
+          "Li",
+          "Li-Mg",
+          "Li-Mg-Zn",
+          "Mg-Zn",
+          "Na"
+        ]
+      },
+      "fig2_gaps_vs_error": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig2_gaps_vs_error.png",
+        "status": "rendered",
+        "n_points": 376
+      },
+      "fig3_e2_vs_e8": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig3_e2_vs_e8.png",
+        "status": "missing_data",
+        "reason": "No paired structures with both K=2 and K=8 rows found in results.csv (requires T07/T09)."
+      },
+      "fig4_cost_vs_risk": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig4_cost_vs_risk.png",
+        "status": "rendered",
+        "n_actions": 4
+      },
+      "fig5_divergence_signals": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig5_divergence_signals.png",
+        "status": "rendered",
+        "counts": {
+          "D_M": 376,
+          "D_PP": 0,
+          "D_PQ": 0
+        }
+      },
+      "fig6_failure_cases": {
+        "path": "/share/lws/projects/deeph-metal/reports/t05_t07_24elem_ood/figures/fig6_failure_cases.png",
+        "status": "missing_data",
+        "reason": "Missing zoomed k-path band arrays (`case_studies_json` not provided).\nWorst observed structures in results.csv: mod_183/mp-1212183 (728.02 meV), mod_183/mp-1212183 (593.58 meV), mod_183/mp-1212183 (500.30 meV)"
+      }
+    }
+  },
+  "t11_route_c_finite_filtered": {
+    "adamw": {
+      "score_feature": "disagree_adamw_d128_meV",
+      "n_cal_finite": 36,
+      "n_dev_finite": 58,
+      "dev_base_fail_rate_10meV": 0.3620689655172414,
+      "dev_spearman_disagreement_vs_ew": 0.8464425236088469,
+      "dev_spearman_logcondS_vs_ew": -0.47153096065704886,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_15pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.15,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        }
+      },
+      "condS_selective_15pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.15,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 36,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 58,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    },
+    "d128": {
+      "score_feature": "disagree_d128_prefix_meV",
+      "n_cal_finite": 36,
+      "n_dev_finite": 58,
+      "dev_base_fail_rate_10meV": 0.22413793103448276,
+      "dev_spearman_disagreement_vs_ew": 0.6819957550216864,
+      "dev_spearman_logcondS_vs_ew": -0.5422190777938418,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_15pct": {
+          "cal": {
+            "calibrated_threshold": 0.3938629293859997,
+            "target_risk": 0.15,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": 0.3938629293859997,
+              "n_total": 36,
+              "n_accepted": 25,
+              "n_accepted_bad": 0,
+              "coverage": 0.6944444444444444,
+              "selective_risk": 0.0,
+              "binomial_upper_bound": 0.11292814500684323
+            }
+          },
+          "dev_eval": {
+            "threshold": 0.3938629293859997,
+            "n_total": 58,
+            "n_accepted": 39,
+            "n_accepted_bad": 0,
+            "coverage": 0.6724137931034483,
+            "selective_risk": 0.0,
+            "binomial_upper_bound": 0.07393758892668656,
+            "n_accepted_groups": 39,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": 0.0,
+            "group_binomial_upper_bound": 0.07393758892668656
+          }
+        }
+      },
+      "condS_selective_15pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.15,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 36,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 58,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    },
+    "prefix": {
+      "score_feature": "disagree_prefix_lbase_meV",
+      "n_cal_finite": 36,
+      "n_dev_finite": 58,
+      "dev_base_fail_rate_10meV": 0.22413793103448276,
+      "dev_spearman_disagreement_vs_ew": 0.5855301608785259,
+      "dev_spearman_logcondS_vs_ew": -0.37955643052693105,
+      "disagreement_selective": {
+        "target_5pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.05,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_10pct": {
+          "cal": {
+            "calibrated_threshold": -Infinity,
+            "target_risk": 0.1,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": -Infinity,
+              "n_total": 36,
+              "n_accepted": 0,
+              "n_accepted_bad": 0,
+              "coverage": 0.0,
+              "selective_risk": NaN,
+              "binomial_upper_bound": NaN
+            }
+          },
+          "dev_eval": {
+            "threshold": -Infinity,
+            "n_total": 58,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN,
+            "n_accepted_groups": 0,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": NaN,
+            "group_binomial_upper_bound": NaN
+          }
+        },
+        "target_15pct": {
+          "cal": {
+            "calibrated_threshold": 0.41637674020486937,
+            "target_risk": 0.15,
+            "alpha": 0.05,
+            "use_upper_bound": true,
+            "calibration_metrics": {
+              "threshold": 0.41637674020486937,
+              "n_total": 36,
+              "n_accepted": 25,
+              "n_accepted_bad": 0,
+              "coverage": 0.6944444444444444,
+              "selective_risk": 0.0,
+              "binomial_upper_bound": 0.11292814500684323
+            }
+          },
+          "dev_eval": {
+            "threshold": 0.41637674020486937,
+            "n_total": 58,
+            "n_accepted": 39,
+            "n_accepted_bad": 0,
+            "coverage": 0.6724137931034483,
+            "selective_risk": 0.0,
+            "binomial_upper_bound": 0.07393758892668656,
+            "n_accepted_groups": 39,
+            "n_accepted_bad_groups": 0,
+            "group_selective_risk": 0.0,
+            "group_binomial_upper_bound": 0.07393758892668656
+          }
+        }
+      },
+      "condS_selective_15pct": {
+        "cal": {
+          "calibrated_threshold": -Infinity,
+          "target_risk": 0.15,
+          "alpha": 0.05,
+          "use_upper_bound": true,
+          "calibration_metrics": {
+            "threshold": -Infinity,
+            "n_total": 36,
+            "n_accepted": 0,
+            "n_accepted_bad": 0,
+            "coverage": 0.0,
+            "selective_risk": NaN,
+            "binomial_upper_bound": NaN
+          }
+        },
+        "dev_eval": {
+          "threshold": -Infinity,
+          "n_total": 58,
+          "n_accepted": 0,
+          "n_accepted_bad": 0,
+          "coverage": 0.0,
+          "selective_risk": NaN,
+          "binomial_upper_bound": NaN,
+          "n_accepted_groups": 0,
+          "n_accepted_bad_groups": 0,
+          "group_selective_risk": NaN,
+          "group_binomial_upper_bound": NaN
+        }
+      }
+    }
+  },
+  "non_valid_ew_structures": [
+    {
+      "structure_id": "mod_198/mp-1097598",
+      "material": "Cu-Ga-Zn",
+      "split": "router_dev",
+      "cond_S_max": "99.767499"
+    },
+    {
+      "structure_id": "mod_268/mp-1096468",
+      "material": "Cu-Li-Zn",
+      "split": "router_dev",
+      "cond_S_max": "123.66467"
+    },
+    {
+      "structure_id": "mod_272/mp-1096472",
+      "material": "Cu-Ga-Mg",
+      "split": "calibration",
+      "cond_S_max": "93.025901"
+    },
+    {
+      "structure_id": "mod_276/mp-1093776",
+      "material": "Cu-Mg-Zn",
+      "split": "calibration",
+      "cond_S_max": "79.778288"
+    },
+    {
+      "structure_id": "mod_31/mp-1096231",
+      "material": "Cu-Li-Mg",
+      "split": "calibration",
+      "cond_S_max": "91.256793"
+    },
+    {
+      "structure_id": "mod_36/mp-1095936",
+      "material": "Al-Cu-Zn",
+      "split": "calibration",
+      "cond_S_max": "160.99555"
+    }
+  ]
+}

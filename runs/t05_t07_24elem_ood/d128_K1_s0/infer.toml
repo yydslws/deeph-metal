@@ -1,0 +1,41 @@
+[system]
+note = "dhm_ood24_d128"
+device = "gpu*1"
+float_type = "tf32"
+random_seed = 0
+log_level = "info"
+jax_memory_preallocate_percent = 70
+
+[data]
+inputs_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/d128_K1_s0/inputs"
+outputs_dir = "/share/lws/projects/deeph-metal/runs/t05_t07_24elem_ood/d128_K1_s0/outputs"
+
+[data.dft]
+data_dir_depth = 0
+validation_check = false
+
+[data.graph]
+dataset_name = "dhm_ood24_d128"
+graph_type = "S"
+storage_type = "memory"
+parallel_num = 4
+only_save_graph = false
+
+[data.dataloader]
+sampler_type = "by_edge"
+batch_size = 1
+edge_budget = 15000
+budget_structure_num = 32
+multi_way_jit_num = 1
+num_workers = 0
+buffer_size = 2
+
+[model]
+model_dir = "/small_file/home/deeph/work/muon-routing-ablation-20261213/dim128/outputs/mp12k-A-prefix-routing-d128/2026-12-14_08-32-43/model"
+load_model_type = "best"
+
+[infer]
+strategy = "standard"
+output_into = "to_output"
+standardize_gauge = true
+target_symmetrize = true

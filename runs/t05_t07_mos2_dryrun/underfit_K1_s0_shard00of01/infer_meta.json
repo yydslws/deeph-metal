@@ -1,0 +1,44 @@
+{
+  "stage": "infer",
+  "action": "underfit",
+  "K": 1,
+  "seed": 0,
+  "checkpoint": "/data/run01/sczd420/work/Dingwx/MoS2_train/outputs_underfit/2026-08-14_22-49-28/model",
+  "model_hash": "429bf6c546d9",
+  "deeph_version": "1.2.6",
+  "dry_run": true,
+  "returncode": 0,
+  "gpu_uuid": "dry-run",
+  "total_infer_ms": 3444.9410047382116,
+  "mean_model_ms_per_structure": 1722.4705023691058,
+  "peak_GiB": 0.0,
+  "toml_path": "runs/t05_t07_mos2_dryrun/underfit_K1_s0_shard00of01/infer.toml",
+  "outputs_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2_dryrun/underfit_K1_s0_shard00of01/outputs",
+  "shard_meta": {
+    "manifest_csv": "manifests/mos2_p0/manifest.csv",
+    "split_json": "manifests/mos2_p0/split.json",
+    "split_hash": "19bd6067aa46e6bc77dc26dc784fe83aada7b260aecf9fc074842e999636b2bd",
+    "requested_splits": [
+      "router_dev",
+      "calibration"
+    ],
+    "total_selected": 2,
+    "shard_index": 0,
+    "num_shards": 1,
+    "shard_count": 2
+  },
+  "mapping": [
+    {
+      "structure_id": "500",
+      "safe_name": "500",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/500",
+      "symlink_dir": "runs/t05_t07_mos2_dryrun/underfit_K1_s0_shard00of01/inputs/dft/500"
+    },
+    {
+      "structure_id": "507",
+      "safe_name": "507",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/507",
+      "symlink_dir": "runs/t05_t07_mos2_dryrun/underfit_K1_s0_shard00of01/inputs/dft/507"
+    }
+  ]
+}

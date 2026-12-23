@@ -1,0 +1,78 @@
+[system]
+note = "deeph_metal_model_G_K1_s0_shard00of01"
+device = "gpu*1"
+float_type = "fp32"
+random_seed = 0
+log_level = "info"
+jax_memory_preallocate = false
+_is_initialized = true
+_filesystem_ready = true
+_has_logger = true
+_devices_type = "gpu"
+_devices_used_gpu_idx = [ 0,]
+_devices_gpu_quantity = 1
+_devices_cpu_node_num = 1
+_devices_cpu_quantity = 64
+_devices = [ "CudaDevice(id=0)",]
+_random_stream = "Not JSON serializable, skip."
+_torch_float_type = "torch.float32"
+_jnp_float_type = "<class 'jax.numpy.float32'>"
+
+[data]
+inputs_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs"
+outputs_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/outputs"
+_outputs_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/outputs/2026-12-23_20-59-06"
+_log_path = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/outputs/2026-12-23_20-59-06/deepx.log"
+
+[model]
+model_dir = "/data/run01/sczd420/work/Dingwx/MoS2_train/outputs_G/2026-08-16_02-58-07/model"
+load_model_type = "best"
+load_model_epoch = -1
+
+[system._sharding]
+data_way = 1
+mesh = "Not JSON serializable, skip."
+data_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+data_2nd_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec(None, 'data'), memory_kind=device)"
+trivial_sharding = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec(), memory_kind=device)"
+
+[data.dft]
+data_dir_depth = 0
+validation_check = false
+_path = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft"
+
+[data.graph]
+dataset_name = "dhm_model_G_K1_s0_shard00of01"
+graph_type = "S"
+storage_type = "memory"
+parallel_num = 1
+only_save_graph = false
+_path = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/graph"
+_pt_file = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/graph/dhm_model_G_K1_s0_shard00of01.infer-S.memory.pt"
+_graph_type = "infer-S"
+disk_shards_num = 1
+disk_mem_buffer_size = 2048
+
+[process.infer]
+output_type = "h5"
+output_into = "to_output"
+target_symmetrize = true
+multi_way_jit_num = 1
+_output_into_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/outputs/2026-12-23_20-59-06/dft"
+
+[system._sharding.batch_data_sharding]
+batch = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+edge_attr = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+edge_batch = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+edge_index = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec(None, 'data'), memory_kind=device)"
+edge_key = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+edge_sort_index = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+edge_sort_recover_index = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+global_batch = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+global_edges_batch = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+label = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+mask = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+x = "NamedSharding(mesh=Mesh('data': 1, axis_types=(Auto,)), spec=PartitionSpec('data',), memory_kind=device)"
+
+[process.infer.dataloader]
+batch_size = 4

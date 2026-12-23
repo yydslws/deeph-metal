@@ -1,0 +1,632 @@
+{
+  "stage": "infer",
+  "action": "model_G",
+  "K": 1,
+  "seed": 0,
+  "checkpoint": "/data/run01/sczd420/work/Dingwx/MoS2_train/outputs_G/2026-08-16_02-58-07/model",
+  "model_hash": "9e8f99992bd9",
+  "deeph_version": "1.0.6",
+  "dry_run": false,
+  "returncode": 0,
+  "gpu_uuid": "GPU-f08ae4a0-babe-688c-5bdb-c1eaf7d505b2",
+  "total_infer_ms": 265375.8552670479,
+  "mean_model_ms_per_structure": 2653.758552670479,
+  "peak_GiB": 0.0009765625,
+  "toml_path": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/infer.toml",
+  "outputs_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/outputs",
+  "shard_meta": {
+    "manifest_csv": "manifests/mos2_p0/manifest.csv",
+    "split_json": "manifests/mos2_p0/split.json",
+    "split_hash": "19bd6067aa46e6bc77dc26dc784fe83aada7b260aecf9fc074842e999636b2bd",
+    "requested_splits": [
+      "router_dev",
+      "calibration"
+    ],
+    "total_selected": 100,
+    "shard_index": 0,
+    "num_shards": 1,
+    "shard_count": 100
+  },
+  "mapping": [
+    {
+      "structure_id": "500",
+      "safe_name": "500",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/500",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/500"
+    },
+    {
+      "structure_id": "507",
+      "safe_name": "507",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/507",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/507"
+    },
+    {
+      "structure_id": "518",
+      "safe_name": "518",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/518",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/518"
+    },
+    {
+      "structure_id": "535",
+      "safe_name": "535",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/535",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/535"
+    },
+    {
+      "structure_id": "538",
+      "safe_name": "538",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/538",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/538"
+    },
+    {
+      "structure_id": "546",
+      "safe_name": "546",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/546",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/546"
+    },
+    {
+      "structure_id": "547",
+      "safe_name": "547",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/547",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/547"
+    },
+    {
+      "structure_id": "548",
+      "safe_name": "548",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/548",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/548"
+    },
+    {
+      "structure_id": "570",
+      "safe_name": "570",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/570",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/570"
+    },
+    {
+      "structure_id": "581",
+      "safe_name": "581",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/581",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/581"
+    },
+    {
+      "structure_id": "589",
+      "safe_name": "589",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/589",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/589"
+    },
+    {
+      "structure_id": "596",
+      "safe_name": "596",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/596",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/596"
+    },
+    {
+      "structure_id": "598",
+      "safe_name": "598",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/598",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/598"
+    },
+    {
+      "structure_id": "600",
+      "safe_name": "600",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/600",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/600"
+    },
+    {
+      "structure_id": "603",
+      "safe_name": "603",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/603",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/603"
+    },
+    {
+      "structure_id": "606",
+      "safe_name": "606",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/606",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/606"
+    },
+    {
+      "structure_id": "615",
+      "safe_name": "615",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/615",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/615"
+    },
+    {
+      "structure_id": "621",
+      "safe_name": "621",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/621",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/621"
+    },
+    {
+      "structure_id": "664",
+      "safe_name": "664",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/664",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/664"
+    },
+    {
+      "structure_id": "668",
+      "safe_name": "668",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/668",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/668"
+    },
+    {
+      "structure_id": "688",
+      "safe_name": "688",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/688",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/688"
+    },
+    {
+      "structure_id": "689",
+      "safe_name": "689",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/689",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/689"
+    },
+    {
+      "structure_id": "695",
+      "safe_name": "695",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/695",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/695"
+    },
+    {
+      "structure_id": "698",
+      "safe_name": "698",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/698",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/698"
+    },
+    {
+      "structure_id": "708",
+      "safe_name": "708",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/708",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/708"
+    },
+    {
+      "structure_id": "726",
+      "safe_name": "726",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/726",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/726"
+    },
+    {
+      "structure_id": "740",
+      "safe_name": "740",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/740",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/740"
+    },
+    {
+      "structure_id": "759",
+      "safe_name": "759",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/759",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/759"
+    },
+    {
+      "structure_id": "760",
+      "safe_name": "760",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/760",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/760"
+    },
+    {
+      "structure_id": "768",
+      "safe_name": "768",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/768",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/768"
+    },
+    {
+      "structure_id": "772",
+      "safe_name": "772",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/772",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/772"
+    },
+    {
+      "structure_id": "774",
+      "safe_name": "774",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/774",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/774"
+    },
+    {
+      "structure_id": "779",
+      "safe_name": "779",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/779",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/779"
+    },
+    {
+      "structure_id": "795",
+      "safe_name": "795",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/795",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/795"
+    },
+    {
+      "structure_id": "796",
+      "safe_name": "796",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/796",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/796"
+    },
+    {
+      "structure_id": "813",
+      "safe_name": "813",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/813",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/813"
+    },
+    {
+      "structure_id": "816",
+      "safe_name": "816",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/816",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/816"
+    },
+    {
+      "structure_id": "838",
+      "safe_name": "838",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/838",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/838"
+    },
+    {
+      "structure_id": "848",
+      "safe_name": "848",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/848",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/848"
+    },
+    {
+      "structure_id": "854",
+      "safe_name": "854",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/854",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/854"
+    },
+    {
+      "structure_id": "855",
+      "safe_name": "855",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/855",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/855"
+    },
+    {
+      "structure_id": "856",
+      "safe_name": "856",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/856",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/856"
+    },
+    {
+      "structure_id": "863",
+      "safe_name": "863",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/863",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/863"
+    },
+    {
+      "structure_id": "876",
+      "safe_name": "876",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/876",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/876"
+    },
+    {
+      "structure_id": "877",
+      "safe_name": "877",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/877",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/877"
+    },
+    {
+      "structure_id": "882",
+      "safe_name": "882",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/882",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/882"
+    },
+    {
+      "structure_id": "886",
+      "safe_name": "886",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/886",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/886"
+    },
+    {
+      "structure_id": "888",
+      "safe_name": "888",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/888",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/888"
+    },
+    {
+      "structure_id": "897",
+      "safe_name": "897",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/897",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/897"
+    },
+    {
+      "structure_id": "898",
+      "safe_name": "898",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/898",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/898"
+    },
+    {
+      "structure_id": "901",
+      "safe_name": "901",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/901",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/901"
+    },
+    {
+      "structure_id": "923",
+      "safe_name": "923",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/923",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/923"
+    },
+    {
+      "structure_id": "940",
+      "safe_name": "940",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/940",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/940"
+    },
+    {
+      "structure_id": "968",
+      "safe_name": "968",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/968",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/968"
+    },
+    {
+      "structure_id": "971",
+      "safe_name": "971",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/971",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/971"
+    },
+    {
+      "structure_id": "975",
+      "safe_name": "975",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/975",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/975"
+    },
+    {
+      "structure_id": "984",
+      "safe_name": "984",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/984",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/984"
+    },
+    {
+      "structure_id": "989",
+      "safe_name": "989",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/989",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/989"
+    },
+    {
+      "structure_id": "992",
+      "safe_name": "992",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/992",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/992"
+    },
+    {
+      "structure_id": "998",
+      "safe_name": "998",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/998",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/998"
+    },
+    {
+      "structure_id": "517",
+      "safe_name": "517",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/517",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/517"
+    },
+    {
+      "structure_id": "529",
+      "safe_name": "529",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/529",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/529"
+    },
+    {
+      "structure_id": "533",
+      "safe_name": "533",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/533",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/533"
+    },
+    {
+      "structure_id": "555",
+      "safe_name": "555",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/555",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/555"
+    },
+    {
+      "structure_id": "561",
+      "safe_name": "561",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/561",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/561"
+    },
+    {
+      "structure_id": "569",
+      "safe_name": "569",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/569",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/569"
+    },
+    {
+      "structure_id": "586",
+      "safe_name": "586",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/586",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/586"
+    },
+    {
+      "structure_id": "604",
+      "safe_name": "604",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/604",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/604"
+    },
+    {
+      "structure_id": "627",
+      "safe_name": "627",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/627",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/627"
+    },
+    {
+      "structure_id": "633",
+      "safe_name": "633",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/633",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/633"
+    },
+    {
+      "structure_id": "653",
+      "safe_name": "653",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/653",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/653"
+    },
+    {
+      "structure_id": "658",
+      "safe_name": "658",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/658",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/658"
+    },
+    {
+      "structure_id": "661",
+      "safe_name": "661",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/661",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/661"
+    },
+    {
+      "structure_id": "666",
+      "safe_name": "666",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/666",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/666"
+    },
+    {
+      "structure_id": "680",
+      "safe_name": "680",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/680",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/680"
+    },
+    {
+      "structure_id": "694",
+      "safe_name": "694",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/694",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/694"
+    },
+    {
+      "structure_id": "700",
+      "safe_name": "700",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/700",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/700"
+    },
+    {
+      "structure_id": "705",
+      "safe_name": "705",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/705",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/705"
+    },
+    {
+      "structure_id": "713",
+      "safe_name": "713",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/713",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/713"
+    },
+    {
+      "structure_id": "717",
+      "safe_name": "717",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/717",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/717"
+    },
+    {
+      "structure_id": "718",
+      "safe_name": "718",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/718",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/718"
+    },
+    {
+      "structure_id": "728",
+      "safe_name": "728",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/728",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/728"
+    },
+    {
+      "structure_id": "737",
+      "safe_name": "737",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/737",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/737"
+    },
+    {
+      "structure_id": "745",
+      "safe_name": "745",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/745",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/745"
+    },
+    {
+      "structure_id": "757",
+      "safe_name": "757",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/757",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/757"
+    },
+    {
+      "structure_id": "767",
+      "safe_name": "767",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/767",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/767"
+    },
+    {
+      "structure_id": "780",
+      "safe_name": "780",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/780",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/780"
+    },
+    {
+      "structure_id": "812",
+      "safe_name": "812",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/812",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/812"
+    },
+    {
+      "structure_id": "827",
+      "safe_name": "827",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/827",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/827"
+    },
+    {
+      "structure_id": "853",
+      "safe_name": "853",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/853",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/853"
+    },
+    {
+      "structure_id": "870",
+      "safe_name": "870",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/870",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/870"
+    },
+    {
+      "structure_id": "873",
+      "safe_name": "873",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/873",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/873"
+    },
+    {
+      "structure_id": "881",
+      "safe_name": "881",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/881",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/881"
+    },
+    {
+      "structure_id": "894",
+      "safe_name": "894",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/894",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/894"
+    },
+    {
+      "structure_id": "900",
+      "safe_name": "900",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/900",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/900"
+    },
+    {
+      "structure_id": "915",
+      "safe_name": "915",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/915",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/915"
+    },
+    {
+      "structure_id": "957",
+      "safe_name": "957",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/957",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/957"
+    },
+    {
+      "structure_id": "974",
+      "safe_name": "974",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/974",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/974"
+    },
+    {
+      "structure_id": "987",
+      "safe_name": "987",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/987",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/987"
+    },
+    {
+      "structure_id": "995",
+      "safe_name": "995",
+      "ref_dir": "/data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft/995",
+      "symlink_dir": "/data/run01/sczd420/work/LiWensheng/deeph-metal/runs/t05_t07_mos2/infer/model_G_K1_s0_shard00of01/inputs/dft/995"
+    }
+  ]
+}

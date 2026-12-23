@@ -1,0 +1,110 @@
+{
+  "results_csv": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/results.csv",
+  "n_rows": 612,
+  "tolerance_meV": 10.0,
+  "figures": {
+    "fig1_hmae_vs_ew": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/figures/fig1_hmae_vs_ew.png",
+      "status": "rendered",
+      "n_points": 612,
+      "materials": [
+        "Al-Ca",
+        "Al-Ca-Ga",
+        "Al-Ca-Mg",
+        "Al-Cu",
+        "Al-Cu-Li",
+        "Al-Cu-Mg",
+        "Al-Ga-Mg",
+        "Al-Li",
+        "Al-Li-Mg",
+        "Al-Mg",
+        "Al-Mg-Na",
+        "Al-Mg-Zn",
+        "Al-Na",
+        "Be-Cu",
+        "Be-Ga",
+        "Be-K",
+        "Be-Li",
+        "Be-Mg",
+        "Be-Zn",
+        "Ca",
+        "Ca-Cu-Ga",
+        "Ca-Ga",
+        "Ca-Ga-Zn",
+        "Ca-K",
+        "Ca-Li",
+        "Ca-Li-Mg",
+        "Ca-Mg",
+        "Ca-Na",
+        "Ca-Zn",
+        "Cu",
+        "Cu-Ga",
+        "Cu-Ga-Mg",
+        "Cu-K-Mg",
+        "Cu-Li",
+        "Cu-Li-Zn",
+        "Cu-Mg",
+        "Cu-Mg-Na",
+        "Cu-Na",
+        "Cu-Zn",
+        "Ga",
+        "Ga-K",
+        "Ga-K-Mg",
+        "Ga-Li",
+        "Ga-Li-Mg",
+        "Ga-Mg",
+        "Ga-Mg-Na",
+        "K",
+        "K-Li",
+        "K-Mg",
+        "K-Mg-Na",
+        "K-Na",
+        "K-Zn",
+        "Li",
+        "Li-Mg",
+        "Li-Mg-Na",
+        "Li-Mg-Zn",
+        "Li-Zn",
+        "Mg",
+        "Mg-Na-Zn",
+        "Mg-Zn",
+        "Na",
+        "Zn"
+      ]
+    },
+    "fig2_gaps_vs_error": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/figures/fig2_gaps_vs_error.png",
+      "status": "rendered",
+      "n_points": 612
+    },
+    "fig3_e2_vs_e8": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/figures/fig3_e2_vs_e8.png",
+      "status": "missing_data",
+      "reason": "No paired structures with both K=2 and K=8 rows found in results.csv (requires T07/T09)."
+    },
+    "fig4_cost_vs_risk": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/figures/fig4_cost_vs_risk.png",
+      "status": "rendered",
+      "n_actions": 4
+    },
+    "fig5_divergence_signals": {
+      "path": "/share/lws/projects/deeph-metal/reports/t05_t07_mp12k/figures/fig5_divergence_signals.png",
+      "status": "rendered",
+      "counts": {
+        "D_M": 612,
+        "D_PP": 0,
+        "D_PQ": 0
+      }
+    },
+    "fig6_failure_cases": {
+      "path": "reports/t05_t07_mp12k/figures/fig6_failure_cases.png",
+      "status": "rendered",
+      "n_cases": 3,
+      "structure_ids": [
+        "mod_279/mp-1038879",
+        "mod_266/mp-1094666",
+        "mod_38/mp-2475638"
+      ]
+    }
+  }
+}
