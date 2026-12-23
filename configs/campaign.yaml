@@ -1,0 +1,590 @@
+# DeepH Metal Electronic Structure Research Campaign Configuration
+# Spec: §5, §6.1.1–§6.1.4 (2026-12-23)
+# Adapted for multi-host >5 GPU pooling (papp-gpu-bz RTX 5090s + sczd420 RTX 4090s)
+# while preserving exact 3-tier GPU·h budget caps and scientific gates.
+
+campaign: deeph_metal_multi_gpu
+max_workers: auto                 # Dynamic: uses all healthy authorized idle GPUs (>5 supported); override via --workers N
+gpus_per_run: 1
+gpu_scope: allocated_idle
+allow_cloud: false
+
+# 3-tier budget caps (GPU·h) — strict upper bounds across all hosts combined
+budget_gpu_h: 1440
+stage_caps_gpu_h:
+  P0: 38
+  P1: 196
+  P2: 270
+  P3: 360
+  P4: 576
+
+probe_tasks: [T18, T21, T24]
+probe_cap_each_gpu_h: 30
+p3_tasks: [T20, T23, T26]
+max_p3_directions: 2
+
+seeds_screen: [0]
+seeds_confirm: [0, 1, 2]
+
+# Pre-registered physics evaluation defaults (frozen before viewing test split)
+window_eV: 0.25
+tolerance_meV: 10
+window_robustness_eV: [0.10, 0.50]
+tolerance_robustness_meV: [5, 20]
+
+# Runtime monitoring, checkpointing, retry, and test-lock policies
+monitor_seconds: 60
+checkpoint_minutes: 20
+status_refresh_minutes: 30
+max_transient_retries: 1
+max_oom_reconfigs: 1
+test_locked: true
+
+health:
+  min_free_disk_gb: 20.0
+  max_ram_percent: 92.0
+  stall_timeout_minutes: 45.0
+  compile_grace_minutes: 20.0
+  throttle_util_threshold: 5.0
+  throttle_duration_minutes: 15.0
+
+paths:
+  state_db: runs/state.sqlite
+  runs_dir: runs
+  reports_dir: reports
+  local_config: configs/local.yaml
+  local_example_config: configs/local.example.yaml
+  manifest_csv: data/manifest.csv
+  split_json: data/split.json
+  results_csv: reports/results.csv
+
+# Default environment variable whitelist (no tokens/secrets ever captured)
+env_whitelist:
+  - PATH
+  - CUDA_VISIBLE_DEVICES
+  - OMP_NUM_THREADS
+  - MKL_NUM_THREADS
+  - OPENBLAS_NUM_THREADS
+  - JAX_PLATFORMS
+  - XLA_PYTHON_CLIENT_PREALLOCATE
+  - XLA_PYTHON_CLIENT_MEM_FRACTION
+  - SLURM_JOB_ID
+  - SLURM_NODELIST
+  - SLURMD_NODENAME
+
+# Concrete expanded task DAG (T01–T26). Unexpanded templates are prohibited.
+# Stage totals:
+#   P0: 0 + 0 + 4 + 4 + 12 + 6 + 12 = 38 GPU·h
+#   P1: (64 + 16 + 20 + 6) + (30 + 30 + 30) = 196 GPU·h  (cumulative first full decision point: 234 GPU·h)
+#   P2: 90 + 90 + 90 = 270 GPU·h
+#   P3: max 2 of {180, 180, 180} = 360 GPU·h
+#   P4: 96 + 144 + 168 + 48 + 48 + 72 = 576 GPU·h
+#   Total hard cap: 38 + 196 + 270 + 360 + 576 = 1440 GPU·h
+tasks:
+  # ==================== P0: Preflight & Error Diagnostics (Cap: 38 GPU·h) ====================
+  - task_id: T01
+    name: "Preflight inventory & authorization check"
+    stage: P0
+    direction: core
+    budget_gpu_h: 0.0
+    gpus: 0
+    min_vram_gb: 0
+    priority: 10
+    timeout_minutes: 30
+    deps: []
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "tools/campaign.py", "preflight", "--config", "configs/campaign.yaml"]
+    expected_outputs: ["reports/preflight.md"]
+
+  - task_id: T02
+    name: "Parent-grouped manifest.csv & split.json contract"
+    stage: P0
+    direction: core
+    budget_gpu_h: 0.0
+    gpus: 0
+    min_vram_gb: 0
+    priority: 11
+    timeout_minutes: 60
+    deps: [T01]
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.data.manifest", "--verify"]
+    expected_outputs: ["data/manifest.csv", "data/split.json"]
+
+  - task_id: T03
+    name: "Physics evaluator verification (5 structures, gauge/rotation/two-level tests)"
+    stage: P0
+    direction: core
+    budget_gpu_h: 4.0
+    gpus: 1
+    min_vram_gb: 16
+    preferred_host: papp-gpu-bz
+    priority: 12
+    timeout_minutes: 180
+    deps: [T02]
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "pytest", "-q", "tests/test_physics_eval.py"]
+    expected_outputs: ["reports/t03_physics_check.json"]
+
+  - task_id: T04
+    name: "RTX 5090 benchmark (fwd/bwd/eigensolver/IO) & multi-GPU smoke ledger"
+    stage: P0
+    direction: core
+    budget_gpu_h: 4.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    pinned_slot: true
+    priority: 13
+    timeout_minutes: 180
+    deps: [T03]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "tools/t04_benchmark.py", "--output-json", "reports/t04_benchmark.json", "--output-md", "reports/t04_benchmark.md"]
+    expected_outputs: ["reports/t04_benchmark.json"]
+
+  - task_id: T05
+    name: "Screen 30-50 structures/domain with existing pretrained DeepH checkpoints"
+    stage: P0
+    direction: core
+    budget_gpu_h: 12.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 14
+    timeout_minutes: 360
+    deps: [T04]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.physics.evaluator", "--task", "T05", "--split", "dev"]
+    expected_outputs: ["reports/results.csv"]
+
+  - task_id: T06
+    name: "Residual scaling & iso-norm diag/intra/inter-cluster perturbation sensitivity"
+    stage: P0
+    direction: core
+    budget_gpu_h: 6.0
+    gpus: 1
+    min_vram_gb: 16
+    priority: 15
+    timeout_minutes: 240
+    deps: [T05]
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.experiments.t06_sensitivity", "--split", "dev"]
+    expected_outputs: ["reports/t06_sensitivity.json"]
+
+  - task_id: T07
+    name: "Two-model upgrade replay & 2x2 fixable/unfixable/harmful/pass table"
+    stage: P0
+    direction: A
+    budget_gpu_h: 12.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 16
+    timeout_minutes: 360
+    deps: [T05]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.experiments.t07_replay", "--task", "T07", "--split", "dev"]
+    expected_outputs: ["reports/t07_upgrade_replay.json"]
+
+  # ==================== P1: Base Screening (106 GPU·h) + 3 Probes (90 GPU·h) = 196 GPU·h ====================
+  - task_id: T08
+    name: "Compact HIVE-style iterative model (K=2/4/8) + matched direct baseline"
+    stage: P1
+    direction: A
+    budget_gpu_h: 64.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 20
+    timeout_minutes: 1440
+    deps: [T04, T05]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 4
+      grad_checkpoint: true
+      max_ao_bucket: 512
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T08", "--mode", "hive_and_direct"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T09
+    name: "Metal dev subset K=2/4/8 replay & oracle optimal allocation upper bound"
+    stage: P1
+    direction: A
+    budget_gpu_h: 16.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 21
+    timeout_minutes: 480
+    deps: [T08]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.experiments.t07_replay", "--task", "T09", "--split", "dev"]
+    expected_outputs: ["result.json"]
+
+  - task_id: T10
+    name: "Route B response-weighted loss vs PP/PQ blocks & Route D k-sampling variance"
+    stage: P1
+    direction: B
+    budget_gpu_h: 20.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 22
+    timeout_minutes: 720
+    deps: [T05, T06]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T10", "--mode", "response_loss"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T11
+    name: "Cross-fitted net-gain & risk router (Routes A/C), feature ablations, P1 decision table"
+    stage: P1
+    direction: A_C
+    budget_gpu_h: 6.0
+    gpus: 1
+    min_vram_gb: 16
+    priority: 23
+    timeout_minutes: 240
+    deps: [T07, T09]
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.experiments.t11_routing", "--split", "dev"]
+    expected_outputs: ["result.json"]
+
+  - task_id: T18
+    name: "Route E probe: depth=4 weight sharing (4x1, 2x2, 1x4)"
+    stage: P1
+    direction: E
+    is_probe: true
+    budget_gpu_h: 30.0
+    gpus: 1
+    min_vram_gb: 22
+    priority: 24
+    timeout_minutes: 960
+    deps: [T04]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+      max_ao_bucket: 512
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T18", "--mode", "loop_sharing_probe"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T21
+    name: "Route F probe: predicted electronic occupation feedback head"
+    stage: P1
+    direction: F
+    is_probe: true
+    budget_gpu_h: 30.0
+    gpus: 1
+    min_vram_gb: 22
+    priority: 25
+    timeout_minutes: 960
+    deps: [T05]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T21", "--mode", "occ_feedback_probe"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T24
+    name: "Route G probe: multi-task auxiliary band & occupation heads"
+    stage: P1
+    direction: G
+    is_probe: true
+    budget_gpu_h: 30.0
+    gpus: 1
+    min_vram_gb: 22
+    priority: 26
+    timeout_minutes: 960
+    deps: [T04]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T24", "--mode", "multitask_probe"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  # ==================== P2: Extension Expansion (Cap: 270 GPU·h) ====================
+  - task_id: T19
+    name: "Route E expand: depth=8 sharing (8x1, 4x2, 2x4, 1x8) iso-param & iso-time"
+    stage: P2
+    direction: E
+    gate_required: true
+    budget_gpu_h: 90.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 30
+    timeout_minutes: 2160
+    deps: [T18]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+      max_ao_bucket: 512
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T19", "--mode", "loop_sharing_expand"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T22
+    name: "Route F expand: feedback vs residual/hidden/shuffled controls"
+    stage: P2
+    direction: F
+    gate_required: true
+    budget_gpu_h: 90.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 31
+    timeout_minutes: 2160
+    deps: [T21]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T22", "--mode", "occ_feedback_expand"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T25
+    name: "Route G expand: density matrix blocks + capacity-matched control vs Route B"
+    stage: P2
+    direction: G
+    gate_required: true
+    budget_gpu_h: 90.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 32
+    timeout_minutes: 2160
+    deps: [T24]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T25", "--mode", "multitask_expand"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  # ==================== P3: Confirmation on Independent Dev Domain (Cap: 360 GPU·h, Max 2 of 3) ====================
+  - task_id: T20
+    name: "Route E confirm: fixed-weight 2/4/8/16 steps & second dev material"
+    stage: P3
+    direction: E
+    gate_required: true
+    budget_gpu_h: 180.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 40
+    timeout_minutes: 2880
+    deps: [T19]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T20", "--mode", "loop_sharing_confirm"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T23
+    name: "Route F confirm: 1/2/4 feedback rounds, probe cost & distillation check"
+    stage: P3
+    direction: F
+    gate_required: true
+    budget_gpu_h: 180.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 41
+    timeout_minutes: 2880
+    deps: [T22]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T23", "--mode", "occ_feedback_confirm"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T26
+    name: "Route G confirm: 10%/30%/100% sample efficiency & auxiliary head removal check"
+    stage: P3
+    direction: G
+    gate_required: true
+    budget_gpu_h: 180.0
+    gpus: 1
+    min_vram_gb: 24
+    priority: 42
+    timeout_minutes: 2880
+    deps: [T25]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      k_chunk_size: 2
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T26", "--mode", "multitask_confirm"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  # ==================== P4: Winning Route Full Validation (Cap: 576 GPU·h) ====================
+  - task_id: T12
+    name: "Freeze 2 metal domains + 1 public control; complete direct & matched controls"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 96.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 50
+    timeout_minutes: 2160
+    deps: [T11]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T12", "--mode", "winner_baselines"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T13
+    name: "Winning route full ablations & strongest competitors (single seed)"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 144.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 51
+    timeout_minutes: 2880
+    deps: [T12]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T13", "--mode", "winner_ablations"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T14
+    name: "3-seed confirmation for strongest competitor & winning method"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 168.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 52
+    timeout_minutes: 2880
+    deps: [T13]
+    seeds: [0, 1, 2]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    oom_reconfig_overrides:
+      grad_checkpoint: true
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T14", "--mode", "winner_3seed"]
+    expected_outputs: ["result.json", "best.ckpt"]
+
+  - task_id: T16
+    name: "Second backbone or group model transfer validation (dev only, pre-freeze)"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 48.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 53
+    timeout_minutes: 1440
+    deps: [T14]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: true
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.models.train", "--task", "T16", "--mode", "second_backbone_dev"]
+    expected_outputs: ["result.json"]
+
+  - task_id: T17
+    name: "End-to-end re-check, failure investigation & configuration freeze before test unlock"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 48.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 54
+    timeout_minutes: 1440
+    deps: [T14, T16]
+    seeds: [0]
+    precision: fp32
+    requires_checkpoint: false
+    uses_test_split: false
+    command: ["python3", "-m", "deeph_metal.physics.evaluator", "--task", "T17", "--split", "dev"]
+    expected_outputs: ["result.json"]
+
+  - task_id: T15
+    name: "FINAL locked test evaluation (blocked until model/seeds/thresholds/T16/T17 frozen)"
+    stage: P4
+    direction: winner
+    budget_gpu_h: 72.0
+    gpus: 1
+    min_vram_gb: 24
+    preferred_host: papp-gpu-bz
+    priority: 55
+    timeout_minutes: 1440
+    deps: [T14, T16, T17]
+    seeds: [0]
+    precision: fp64
+    requires_checkpoint: false
+    uses_test_split: true
+    command: ["python3", "-m", "deeph_metal.physics.evaluator", "--task", "T15", "--split", "test"]
+    expected_outputs: ["result.json", "reports/results.csv"]

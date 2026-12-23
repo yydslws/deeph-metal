@@ -1,0 +1,35 @@
+[system]
+note = "mos2_106_test"
+device = "cpu*1"
+float_type = "fp32"
+random_seed = 0
+log_level = "info"
+
+[data]
+inputs_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/smoke_dryrun/inputs"
+outputs_dir = "/data/run01/sczd420/work/LiWensheng/deeph-metal/smoke_dryrun/out_106_test"
+
+[data.dft]
+data_dir_depth = 0
+validation_check = false
+
+[data.graph]
+dataset_name = "mos2_106_test"
+graph_type = "S"
+storage_type = "memory"
+parallel_num = 1
+only_save_graph = false
+
+[model]
+model_dir = "/data/run01/sczd420/work/Dingwx/MoS2_train/outputs_underfit/2026-08-14_22-49-28/model"
+load_model_type = "best"
+
+[process.infer]
+output_type = "h5"
+output_into = "to_output"
+target_symmetrize = true
+multi_way_jit_num = 1
+standardize_gauge = true
+
+[process.infer.dataloader]
+batch_size = 1

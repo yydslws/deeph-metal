@@ -1,0 +1,127 @@
+# Committed template for local & multi-host cluster paths.
+# Copy to `configs/local.yaml` (gitignored) and adjust paths for your environment.
+# NEVER put secrets, tokens, or private credentials in this file.
+# NEVER export group-internal data under `/small_file/home/deeph/` off `papp-gpu-bz`.
+
+local_host:
+  name: local
+  workdir: "."
+  python_bin: python3
+
+# Whitelist of environment variables recorded in command.json and passed to workers.
+env_whitelist:
+  - PATH
+  - CUDA_VISIBLE_DEVICES
+  - OMP_NUM_THREADS
+  - MKL_NUM_THREADS
+  - OPENBLAS_NUM_THREADS
+  - JAX_PLATFORMS
+  - XLA_PYTHON_CLIENT_PREALLOCATE
+  - XLA_PYTHON_CLIENT_MEM_FRACTION
+  - SLURM_JOB_ID
+  - SLURM_NODELIST
+  - SLURMD_NODENAME
+
+# Multi-host compute pool configuration (supports >5 GPUs across multiple Slurm clusters)
+backends:
+  - name: papp-gpu-bz
+    type: slurm
+    enabled: true
+    host: papp-gpu-bz
+    ssh_alias: papp-gpu-bz          # Set null/empty if running scheduler directly on papp-gpu-bz
+    partition: gpu
+    chdir: /share/lws/projects/deeph-metal   # REQUIRED: /home/lws is NOT mounted on compute nodes!
+    workdir: /share/lws/projects/deeph-metal
+    gpu_model: "RTX 5090"
+    vram_gb: 32
+    cpus_per_gpu: 8
+    mem_gb_per_gpu: 64
+    max_concurrent_gpus: auto       # Dynamically uses all healthy idle GPUs
+    user_gpu_quota: null            # No fixed user cap on papp-gpu-bz
+    job_name_prefix: "dhm_"
+    protected_job_prefixes: []
+    # Hardware fault guardrails (qdd10nb24a01g1 GPU1 PCI 0000:27:00.0 throws Unknown Error)
+    faulty_gpu_pci_blacklist:
+      - "0000:27:00.0"
+    faulty_node_gpu_pairs:
+      - "qdd10nb24a01g1:1"
+    # Optional: exclude qdd10nb24a01g1 entirely if slurmd raises signal 53 on its faulted GPU1
+    exclude_nodes:
+      - "qdd10nb24a01g1"
+    python_bin: /share/lws/environments/deeph/bin/python
+    deeph_pack_143_bin: /small_file/home/deeph/work/muon-routing-ablation-20261213/envs/postfix/bin/deeph
+    openmx_bin: /share/lws/environments/openmx-3.9-overlap/openmx3.9/source/openmx
+
+  - name: sczd420
+    type: slurm
+    enabled: true
+    host: sczd420
+    ssh_alias: sczd420              # Set null/empty if running scheduler directly on sczd420
+    partition: gpu
+    chdir: /data/run01/sczd420/work/LiWensheng/deeph-metal
+    workdir: /data/run01/sczd420/work/LiWensheng/deeph-metal
+    gpu_model: "RTX 4090"
+    gpu_request_flag: gpus          # sczd420 Lua plugin requires `--gpus=N` (not `--gres=gpu:N`)
+    omit_mem_flag: true             # sczd420 auto-allocates ~124G/GPU and rejects explicit `--mem=`
+    vram_gb: 24
+    cpus_per_gpu: 6
+    mem_gb_per_gpu: 48
+    max_concurrent_gpus: auto       # Dynamically respects user_gpu_quota minus active labmate jobs
+    user_gpu_quota: 8               # GrpTRES=gres/gpu=8 on shared sczd420 account
+    job_name_prefix: "dhm_"
+    # Shared account guardrail: NEVER touch or cancel jobs with these prefixes (or any non-dhm_ job)
+    protected_job_prefixes:
+      - "jyt_"
+    faulty_gpu_pci_blacklist: []
+    faulty_node_gpu_pairs: []
+    python_bin: /data/run01/sczd420/env/python_uv/deeph/bin/python
+    deeph_dock_dir: /data/run01/sczd420/software/DeepH-dock
+
+  - name: local_nvidia
+    type: local_nvidia
+    enabled: false                  # Enable when running directly on a bare-metal multi-GPU host
+    host: localhost
+    workdir: "."
+    max_concurrent_gpus: auto
+    faulty_gpu_pci_blacklist: []
+    python_bin: python3
+
+# Reference CPU/DFT cluster (not part of GPU training pool; used for optional OpenMX DFT generation)
+dft_cpu_cluster:
+  ssh_alias: w003
+  scheduler: pbs
+  queue: cmt
+  workdir: /home/public/dftcourse3/liwensheng/deeph-metal
+  openmx_available: true
+  vasp_available: true
+
+# Dataset & pretrained checkpoint locations (strictly read-only on raw datasets)
+datasets:
+  papp_mp60k:
+    host: papp-gpu-bz
+    root: /small_file/home/deeph/data/MP-60k
+    read_only: true
+    group_internal_only: true
+    allow_export: false
+  papp_mp12k_checkpoints:
+    host: papp-gpu-bz
+    root: /small_file/home/deeph/work/mp12k-layer-20261217/outputs
+    read_only: true
+    group_internal_only: true
+    allow_export: false
+  sczd_mos2_500:
+    host: sczd420
+    root: /data/run01/sczd420/work/LiWensheng/dftcourse/MoS2_train/inputs/dft
+    split_file: /data/run01/sczd420/work/LiWensheng/nas_deeph_hamiltonian/configs/mos2/dataset_split_mos2_v1.json
+    read_only: true
+    group_internal_only: false
+    allow_export: true
+
+# Campaign workspace artifacts
+paths:
+  manifest_csv: data/manifest.csv
+  split_json: data/split.json
+  results_csv: reports/results.csv
+  state_db: runs/state.sqlite
+  runs_dir: runs
+  reports_dir: reports

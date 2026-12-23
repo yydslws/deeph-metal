@@ -1,0 +1,31 @@
+# Local environment & private paths (never commit real host paths or tokens)
+configs/local.yaml
+
+# Runtime state, logs, checkpoints, and SQLite WAL files
+runs/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.lock
+
+# Python & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Cloud task raw data (never commit group-internal material)
+colab/*/raw_data/
