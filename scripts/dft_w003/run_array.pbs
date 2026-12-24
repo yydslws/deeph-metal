@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N dft-array
+#PBS -q cmt
+#PBS -l select=1:ncpus=24:mpiprocs=24:mem=80gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+# In the dataset directory: echo NJ=10 > opts.sh; qsub -J 0-9 .../run_array.pbs . Subjob i handles lines i, i+NJ, ... of list.txt.
+# opts.sh may also set KEEP=1 (keep raw OpenMX output) and TMAX (seconds per SCF). qsub -v does not reach the job on w003.
+# Finished structures (dft/<sid>/hamiltonian.h5) are skipped, so resubmitting the same array resumes it.
+umask 002; source /usr/share/lmod/lmod/init/bash; module purge; module load intel/20u1
+export OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+OMX=/home/dftcourse/from_suzhou/software/openmx3.9/bin/openmx; DP=/home/zhaobh/.uvenv/deeph-dock/bin
+convert() { (unset LD_LIBRARY_PATH; PATH=$DP:$PATH dock convert openmx to-deeph "$1" "$2" -t -1 -j 1 --force > "$1/convert.log" 2>&1); }
+ROOT=${PBS_O_WORKDIR:?}; cd "$ROOT" || exit 1; . ./opts.sh; mkdir -p dft status
+awk -v i="${PBS_ARRAY_INDEX:-0}" -v n="${NJ:-1}" '(NR-1)%n==i' list.txt | while read -r s; do
+  [ -s "dft/$s/hamiltonian.h5" ] && [ -s "dft/$s/hamiltonian_0.h5" ] && continue
+  D=$ROOT/scf/$s; t0=$(date +%s); rm -rf "${D:?}/h0"; mkdir -p "$D/h0"; cp "$D/h0.dat" "$D/h0/openmx.dat"; cp "$D/scf.dat" "$D/openmx.dat"
+  cd "$D/h0"; timeout 3600 mpirun -np 24 $OMX openmx.dat > run.log 2>&1 < /dev/null; r0=$?; t1=$(date +%s)
+  cd "$D"; timeout "${TMAX:-21600}" mpirun -np 24 $OMX openmx.dat > run.log 2>&1 < /dev/null; r1=$?; t2=$(date +%s)
+  convert "$D/h0" "$D/h0/out" < /dev/null; c0=$?; convert "$D" "$ROOT/dft/$s" < /dev/null; c1=$?
+  if [ $r0$r1$c0$c1 = 0000 ]; then mv "$D/h0/out/hamiltonian.h5" "$ROOT/dft/$s/hamiltonian_0.h5"; cp "$D/h0/out/overlap.h5" "$D/h0_overlap.h5"; fi
+  n=$(grep -c "NormRD=" "$D/run.log"); nd=$(grep "NormRD=" "$D/run.log" | tail -1 | tr -s ' ')
+  echo "$s $r0 $r1 $c0 $c1 $((t1-t0)) $((t2-t1)) $n $(hostname -s) $nd" > "$ROOT/status/$s"
+  [ -n "${KEEP:-}" ] || { rm -rf "${D:?}/h0" "${D:?}/openmx_rst"; rm -f "$D"/*.cube "$D"/openmx.{scfout,out,bulk.xyz}; }
+  cd "$ROOT"
+done

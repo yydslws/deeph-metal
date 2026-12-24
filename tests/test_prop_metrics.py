@@ -1,5 +1,5 @@
 import numpy as np, pytest
-from deeph_metal.propagation.metrics import *
+from deeph_metal.physics.observables import *
 
 TAU = 0.05
 rng = np.random.default_rng(0)
