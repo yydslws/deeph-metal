@@ -71,7 +71,7 @@ def build_cache(g, out, tau=0.05, length=35.0, dev="cpu", chunk=4):
     V = np.lib.format.open_memmap(out / "V.tmp.npy", mode="w+", dtype=np.complex64, shape=(len(kp), N, N)); E = []; cond = 0.0
     for a in range(0, len(kp), chunk):
         Sk, Hk = bl(S, kp[a:a + chunk]), bl(H, kp[a:a + chunk]); L = torch.linalg.cholesky(Sk); A = torch.linalg.solve_triangular(L, Hk, upper=False); A = torch.linalg.solve_triangular(L, A.mH, upper=False)
-        e, U = torch.linalg.eigh((A + A.mH) / 2); V[a:a + chunk] = torch.linalg.solve_triangular(L.mH, U, upper=True).cpu().numpy(); E.append(e.cpu()); cond = max(cond, float(torch.linalg.cond(Sk[0])))
+        e, U = torch.linalg.eigh((A + A.mH) / 2); V[a:a + chunk] = torch.linalg.solve_triangular(L.mH, U, upper=True).cpu().numpy(); E.append(e.cpu()); cond = cond or float(torch.linalg.cond(Sk[0]))  # Gamma only, for the record: a FP64 SVD per k point would dominate the run time on a GPU
     e = torch.cat(E); wt = torch.as_tensor(w); mu = float(solve_mu(e, wt, g["nelect"], tau)); st = statistics(e - mu, wt, tau); V.flush(); (out / "V.tmp.npy").rename(out / "V.npy"); np.save(out / "e.npy", (e - mu).numpy().astype(np.float32))
     np.savez(out / "meta.npz", k=kp, w=w, mu=mu, tau=tau, ne=g["nelect"], D=st["D"], M2=st["M2"], p=st["p"].numpy(), p_gg=st["p_gg"].numpy(), p_naive=st["p_naive"].numpy(), cond=cond); return dict(nk=len(kp), norb=N, mu=mu, cond=cond)
 
