@@ -4,27 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deeph-metal"
-version = "0.1.0"
-description = "DeepH Metal Electronic Structure Research Campaign: Multi-Host GPU Orchestrator, Physics Evaluator, and Data Contract"
+version = "0.2.0"
+description = "Fermi-surface-consistent equivariant machine-learning Hamiltonians for metals"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "h5py>=3.8",
     "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
-physics = [
-    "numpy>=1.24",
-    "scipy>=1.10",
-    "h5py>=3.8",
+train = [
+    "torch>=2.1",
+    "e3nn==0.5.1",
+]
+plot = [
     "matplotlib>=3.7",
 ]
 dev = [
     "pytest>=7.4",
 ]
-
-[project.scripts]
-deeph-campaign = "deeph_metal.campaign.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

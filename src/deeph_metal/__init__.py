@@ -1,3 +1,3 @@
-"""DeepH metal electronic structure research campaign package."""
+"""Fermi-surface-consistent machine-learning Hamiltonians for metals."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
