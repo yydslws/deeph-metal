@@ -1,0 +1,7 @@
+figure,status,note
+fig1_provenance.png,done,basis identity per structure needs the source cluster
+fig2_risk_coverage.png,done,"C1, C2, BC1; C3 coincides with BC1; all scores in metrics.csv"
+fig3_pair_swap_ci.png,done,20000 paired replicates by structure
+fig4_hard_group.png,done,matched subgroup (same prototype/basis) blocked
+fig5_response_vs_exact.png,done,"true residuals only (P1, 20 structures); prediction-pair error quantiles in metal_aggregate.json"
+fig6_cost.png,done,"C1 timed on CPU, others on one GPU; failure-type counts in metal_aggregate.json"

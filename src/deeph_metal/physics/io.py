@@ -617,7 +617,12 @@ def load_deeph_structure(
         Optional override for orbital ordering convention (`"openmx"` or `"wiki"`).
     """
     d = Path(directory)
-    fmt = detect_deeph_format(d)
+    if h_file is not None and (d / "POSCAR").is_file() and (d / "info.json").is_file():
+        # Explicit prediction file: do not require (or look for) the reference Hamiltonian.
+        _check_for_shards(d)
+        fmt = "deeph_v1"
+    else:
+        fmt = detect_deeph_format(d)
 
     if fmt == "deeph_v0":
         struct = _load_v0(d, h_file=h_file, s_file=s_file)

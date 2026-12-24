@@ -1,0 +1,43 @@
+{
+ "p0_mos2": {
+  "host": "sczd420",
+  "matrices_readable_here": true,
+  "results.csv_sha256": "f81d01bdf44f0db35d6b0f54b489ccd18f1e23b18e154c6dcf73b4364731f302",
+  "results_details.json_sha256": "d106a985cf018b4e3b4e6926a1cf1dd81cb93601445a44d40c0453e237512cb0",
+  "parents_by_role": {
+   "router_dev": 60,
+   "calibration": 40
+  },
+  "cross_role_parent_overlap": [],
+  "locked_rows_present": false
+ },
+ "p1_mp12k": {
+  "host": "papp-gpu-bz",
+  "matrices_readable_here": false,
+  "results.csv_sha256": "2ea490946faf70cf0ceaf1cd82db413feb0f211a015b10120c100465f5de5ab5",
+  "results_details.json_sha256": "786d2c4c64373f29c3446fb8bb578ec2e6fe35b68c252e7201735dfd6c875c28",
+  "parents_by_role": {
+   "router_dev": 92,
+   "calibration": 61
+  },
+  "cross_role_parent_overlap": [],
+  "locked_rows_present": false
+ },
+ "p2a_24elem": {
+  "host": "papp-gpu-bz",
+  "matrices_readable_here": false,
+  "results.csv_sha256": "22888f7f912b5943dce3e5153dff75be223429761a1d13dd98eed1511522e7c1",
+  "results_details.json_sha256": "edbe7ff2f2c623551d93016f2a4498908bb5163b6c2e3ddbce55b16f3d3bbdff",
+  "parents_by_role": {
+   "router_dev": 60,
+   "calibration": 40
+  },
+  "cross_role_parent_overlap": [],
+  "locked_rows_present": false
+ },
+ "cross_domain_parent_overlap": {
+  "p0_mos2&p1_mp12k": 0,
+  "p0_mos2&p2a_24elem": 0,
+  "p1_mp12k&p2a_24elem": 0
+ }
+}

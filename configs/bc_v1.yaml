@@ -1,0 +1,47 @@
+# B+C run T27-T38 (derived for this run only; does not touch configs/campaign.yaml or its state DB).
+run_id: bc_v1
+allowed_tasks: [T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38]
+max_workers: 5            # hard cap on concurrent single-GPU jobs
+gpu_hour_caps: {T31: 2, T32: 6, T34: 6, T35: 24, T36: 4, T37: 16, first_round: 12, total: 58}
+test_locked: true
+allowed_roles: [router_dev, calibration]
+tau_eV: [0.05, 0.025, 0.10]   # first entry is the frozen main temperature
+window_eV: 0.25
+tolerance_meV: 10.0
+bootstrap: {n: 2000, seed: 20261223}
+coverages: [0.5, 0.6666666667, 0.8, 0.9]
+risk_targets: [0.05, 0.10, 0.15]
+out_dir: runs/bc_v1
+report_dir: reports/bc_v1
+
+domains:
+  p0_mos2:                 # gapped control only: never counted as a metal pass
+    host: sczd420
+    kind: gapped_control
+    dft_root: ../dftcourse/MoS2_train/inputs/dft
+    manifest: manifests/mos2_p0/manifest.csv
+    split: manifests/mos2_p0/split.json
+    pred_glob: "runs/t05_t07_mos2/infer/{model}_K1_s0_shard00of01/outputs/*/dft/{safe}/hamiltonian*.h5"
+    kmesh: [2, 2, 1]
+    pairs: [[balanced, model_E], [model_G, model_E], [underfit, balanced]]
+    history: reports/t05_t07_mos2
+  p1_mp12k:                # matrices are group-internal and stay on papp-gpu-bz (allow_export: false)
+    host: papp-gpu-bz
+    kind: metal
+    dft_root: /small_file/home/deeph/data/MP-60k/dft
+    manifest: manifests/mp12k_metals/manifest.csv
+    split: manifests/mp12k_metals/split.json
+    pred_glob: "runs/t05_t07_mp12k/{model}_K1_s0/outputs/*/dft/{safe}/hamiltonian*.h5"
+    kmesh: by_size
+    pairs: [[prefix, lbase], [prefix, d128]]
+    history: reports/t05_t07_mp12k
+  p2a_24elem:
+    host: papp-gpu-bz
+    kind: metal
+    dft_root: /small_file/home/deeph/data/MP-60k/dft
+    manifest: manifests/mp60k_24elem_ood_metals/manifest.csv
+    split: manifests/mp60k_24elem_ood_metals/split.json
+    pred_glob: "runs/t05_t07_24elem_ood/{model}_K1_s0/outputs/*/dft/{safe}/hamiltonian*.h5"
+    kmesh: by_size
+    pairs: [[prefix, lbase], [prefix, d128]]
+    history: reports/t05_t07_24elem_ood

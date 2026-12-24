@@ -1,0 +1,18 @@
+# T29 冻结协议。开发集标签在历史分析中已经看过，因此本轮开发集结论均为探索性。
+frozen_on: 2026-12-24
+output_model: prefix
+main_pair: [prefix, lbase]
+replication_pair: [prefix, d128]
+label: "E_W(prefix) > 10 meV, window 0.25 eV; empty reference window = not evaluable, never 'pass'"
+primary_score: {name: BC1_U_resp, tau_eV: 0.05, anchors: both, gauge: one weighted-trace shift, dmu: one per structure}
+sensitivity_tau_eV: [0.025, 0.10]
+controls: [C0 random/n_orb/-+log_kappa/pred DOS/DOS per orbital, C1 D_M and D_orth, C2 band difference, C3 exact occupation]
+invalid_score: ranked last and sent to review
+ranking: AURC, ties by structure_id; coverages 0.5, 2/3, 0.8, 0.9
+bootstrap: {unit: parent_id, n: 2000, seed: 20261223, recompute_both_rankings: true}
+gate_to_T34:
+  equal_weight_AURC_relative_drop_vs_same_pair_C1: 0.10     # lbase pair: 0.04444 -> <= 0.0400
+  max_domain_worsening: 0.005
+  versus_C2_C3: accuracy gain, or AURC within 0.002 and >= 20% end-to-end time saved
+comparison_rule: BC on pair X is compared only with C1 on pair X
+locked_test: never read

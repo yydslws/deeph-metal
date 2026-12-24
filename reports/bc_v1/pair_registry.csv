@@ -1,0 +1,8 @@
+domain,output_model,auxiliary_model,main,label_model
+p0_mos2,balanced,model_E,True,balanced
+p0_mos2,model_G,model_E,False,model_G
+p0_mos2,underfit,balanced,False,underfit
+p1_mp12k,prefix,lbase,True,prefix
+p1_mp12k,prefix,d128,False,prefix
+p2a_24elem,prefix,lbase,True,prefix
+p2a_24elem,prefix,d128,False,prefix

@@ -1,0 +1,15 @@
+domain,quantity,n,n_bad,value,matches_handover
+p1_mp12k,dev evaluable,92,7,,yes
+p1_mp12k,accept D_M<=0.26921,48,2,,yes
+p1_mp12k,accept D_M<=0.41638,73,3,,yes
+p1_mp12k,kappa<1000,5,0,,yes
+p1_mp12k,kappa>=1000,87,7,,yes
+p1_mp12k,AURC D_M,92,7,0.05307,yes
+p1_mp12k,AURC -log kappa,92,7,0.11870,yes
+p2a_24elem,dev arrived/evaluable,60/58,13,,yes
+p2a_24elem,accept D_M<=0.26921,24,0,,yes
+p2a_24elem,accept D_M<=0.41638,39,0,,yes
+p2a_24elem,kappa<1000,18,13,,yes
+p2a_24elem,kappa>=1000,40,0,,yes
+p2a_24elem,AURC D_M,58,13,0.03581,yes
+p2a_24elem,AURC -log kappa,58,13,0.03789,yes

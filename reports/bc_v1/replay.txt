@@ -1,0 +1,14 @@
+mp12k dev, finite, bad 92 92 7
+D_M <= 0.2692137158019074 accepted, bad 48 2
+D_M <= 0.41637674020486937 accepted, bad 73 3
+cond < 1000 True n, bad 5 0
+cond < 1000 False n, bad 87 7
+D_M AURC, accepted, bad 0.0530741002238694 61 3
+-cond AURC, accepted, bad 0.11870366275371155 61 5
+24elem_ood dev, finite, bad 60 58 13
+D_M <= 0.2692137158019074 accepted, bad 24 0
+D_M <= 0.41637674020486937 accepted, bad 39 0
+cond < 1000 True n, bad 18 13
+cond < 1000 False n, bad 40 0
+D_M AURC, accepted, bad 0.03581046006555978 39 0
+-cond AURC, accepted, bad 0.03788844757749764 39 0

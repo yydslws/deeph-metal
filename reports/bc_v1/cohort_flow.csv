@@ -1,0 +1,5 @@
+domain,role,arrived,empty_reference_window,evaluable,exceed_10meV
+p1_mp12k,router_dev,92,0,92,7
+p1_mp12k,calibration,61,0,61,5
+p2a_24elem,router_dev,60,2,58,13
+p2a_24elem,calibration,40,4,36,6
