@@ -23,13 +23,13 @@ def parse():
     p = argparse.ArgumentParser(); a = p.add_argument
     a("--pack", required=True); a("--out", required=True); a("--cache", default=""); a("--init", default=""); a("--arm", default="L0", choices=L.ARMS); a("--lam", type=float, default=1.0); a("--m", type=int, default=4)
     a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9)
-    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-edges", type=int, default=20000); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
+    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-edges", type=int, default=16000); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
     return p.parse_args()
 
 
 def batches(rows, rng, max_edges):
-    """Random order, filled greedily up to an edge budget (memory follows edges: about 0.75 GB per 1000 with three blocks); a larger structure forms its own batch.
-    The step time is set by operator dispatch on the CPU, so small batches waste the GPU."""
+    """Random order, filled greedily up to an edge budget (memory follows edges: 0.7 GB per 1000 with three blocks); a larger structure forms its own batch.
+    Operator dispatch on the CPU sets a floor of 0.6 s per step, so small batches waste the GPU: 3.4 structures/s at 5000 edges, 8.3 at 15000, 9.4 at 26000 (RTX 4090)."""
     out, cur, n = [], [], 0
     for i in rng.permutation(len(rows)):
         k = len(rows[i]["pairs"])
