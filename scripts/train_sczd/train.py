@@ -101,7 +101,7 @@ def main():
     if a.eval_only: return evaluate(f"final_{a.eval_split}")
     if a.arm != "L0" and step == 0:  # one fixed scale from the output-gradient norms of eight training batches
         u = v = 0.0
-        for ix in batches(tr, np.random.default_rng(0), a.max_edges)[:8]: P, lh, la = forward(ix); u += float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()); v += float(torch.autograd.grad(la, P)[0].norm())
+        for ix in batches(tr, np.random.default_rng(0), a.max_edges)[:8]: P, lh, la = forward(ix); u += float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()); v += float(torch.autograd.grad(la, P)[0].norm()); del P, lh, la  # or two graphs would be alive during the next forward pass
         scale = float(np.clip(u / max(v, 1e-30), 1e-6, 1e8)); print("aux scale %.4g" % scale, flush=True)
     todo, t_start, bad, hist, t_save = [], time.time(), 0, [], time.time()
     while used < a.seconds and time.time() - t_start < a.wall:
