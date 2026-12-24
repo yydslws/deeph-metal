@@ -10,7 +10,7 @@ torch = pytest.importorskip("torch"); pytest.importorskip("e3nn")
 from scipy.spatial.transform import Rotation  # noqa: E402
 
 from deeph_metal.equiv.blocks import Blocks, collate, graph, orbital_rotation  # noqa: E402
-from deeph_metal.equiv.lindhard import MODES, kernel, lindhard_pi, project, solve_charges  # noqa: E402
+from deeph_metal.equiv.lindhard import E2, MODES, ScreeningHead, kernel, lindhard_pi, project, self_energy, solve_charges  # noqa: E402
 from deeph_metal.io.openmx import NUMBER, cutoff, finish, orbital_ls, read_dir, read_h5, write_h5  # noqa: E402
 
 needs_net = pytest.mark.skipif("DEEPHE3_PATH" not in os.environ, reason="DEEPHE3_PATH not set")
@@ -83,9 +83,10 @@ def test_o3_covariance(name, op, dtype):
     """The full model under proper rotations, inversion, mirror and improper rotations, for all four screening modes."""
     s = CASES[name]; t = rotate(s, OPS[op]); D = {e: orbital_rotation(l, OPS[op]).numpy() for e, l in s["ls"].items()}
     for mode in MODES:
-        net = cached(name, mode, dtype); f = lambda q: net(collate([graph(q, net.map, NUMBER)])).detach().numpy(); P, Q = f(s), f(t)
-        assert np.linalg.norm(P - s["H0"]) / np.linalg.norm(s["H0"]) > 1e-3; hd, net.head = net.head, None; assert mode == "none" or rel(P, f(s)) > 1e-3; net.head = hd; e = rel(Q - t["H0"], rot_flat(s, P - s["H0"], D)); full = rel(Q, rot_flat(s, P, D))
-        print(name, op, mode, dtype, f"correction {e:.1e} full {full:.1e}"); assert full < (1e-10 if dtype == "f64" else 1e-5); assert e < (1e-10 if dtype == "f64" else 2e-5)
+        net = cached(name, mode, dtype); f = lambda q: net(collate([graph(q, net.map, NUMBER)]), True); (P, u), (Q, v) = f(s), f(t); P, Q = P.detach().numpy(), Q.detach().numpy(); assert rel(P, s["H0"]) > 1e-3
+        e = rel(Q - t["H0"], rot_flat(s, P - s["H0"], D)); full = rel(Q, rot_flat(s, P, D)); print(name, op, mode, dtype, f"correction {e:.1e} full {full:.1e}"); assert full < (1e-10 if dtype == "f64" else 1e-5); assert e < (1e-10 if dtype == "f64" else 2e-5)
+        if mode != "none":  # charges and the non-local potential are invariant, and large enough to be tested
+            q, phi = (x[k].detach().numpy() for k in ("q", "phi") for x in (u,)); assert np.abs(q).max() > 1e-2 and np.abs(phi).max() > 1e-4; tol = 1e-9 if dtype == "f64" else 2e-3; assert rel(v["q"].detach(), q) < tol and rel(v["phi"].detach(), phi) < tol, (rel(v["q"].detach(), q), rel(v["phi"].detach(), phi))
 
 
 @needs_net
@@ -132,7 +133,7 @@ def test_lindhard_limits_and_kernel():
     g = torch.Generator().manual_seed(0); cell = torch.eye(3, dtype=torch.float64) * 12 + torch.randn(3, 3, dtype=torch.float64, generator=g) * .4; pos = torch.rand(20, 3, dtype=torch.float64, generator=g) @ cell; sig = torch.full((20,), .9, dtype=torch.float64); kt, kf = torch.tensor(1.9, dtype=torch.float64), torch.tensor(1.5, dtype=torch.float64)
     J = {m: kernel(pos, cell, sig, m, kt, kf) for m in MODES[1:]}; chi = torch.randn(20, dtype=torch.float64, generator=g)
     for m, K in J.items():
-        assert torch.linalg.eigvalsh(K).min() > -1e-9; qv, phi = solve_charges(K, chi, torch.full((20,), 6., dtype=torch.float64)); assert abs(float(qv.sum())) < 1e-12; r = chi + 6 * qv + phi; assert float((r - r.mean()).abs().max()) < 1e-10  # equalised electronegativity
+        assert torch.linalg.eigvalsh(K).min() > -1e-9; js = self_energy(sig, m, kt, kf); qv, phi = solve_charges(K, chi, torch.full((20,), 6., dtype=torch.float64), js); assert abs(float(qv.sum())) < 1e-12; r = chi + (6 + js) * qv + phi; assert float((r - r.mean()).abs().max()) < 1e-10  # equalised electronegativity
     big = kernel(pos, cell, sig, "coulomb_qeq", kt, kf, 11.0); assert (big - J["coulomb_qeq"]).abs().max() < 1e-4 * big.abs().max()  # G cut-off converged
 
 
@@ -155,10 +156,37 @@ def test_openmx_rotated_pair(a, tmp_path):
     sh = np.stack([s["no"][s["pairs"][:, 3]], s["no"][s["pairs"][:, 4]]], 1); write_h5(tmp_path / "h.h5", s["pairs"], sh, s["H"]); assert np.array_equal(read_h5(tmp_path / "h.h5")[3], s["H"])
 
 
-def test_locked_split_refuses_access(tmp_path):
-    import hashlib, json
-    from deeph_metal.io.openmx import split_ids
-    t = json.dumps(dict(split=dict(train=["a_0"], locked_test=["b_0"]), parents=dict(a="train", b="locked_test"))); (tmp_path / "split.json").write_text(t); (tmp_path / "split.sha256").write_text(hashlib.sha256(t.encode()).hexdigest() + "  split.json"); assert split_ids(tmp_path, "train") == ["a_0"]
-    with pytest.raises(PermissionError): split_ids(tmp_path, "locked_test")
-    assert split_ids(tmp_path, "locked_test", unlock=True) == ["b_0"]; (tmp_path / "split.json").write_text(t.replace("a_0", "b_0"))
-    with pytest.raises(AssertionError): split_ids(tmp_path, "train")
+def test_lindhard_small_x_branch_is_continuous():
+    for g in (0.0, 0.015, 0.1):
+        x = torch.tensor([.999e-3, 1.001e-3], dtype=torch.float64); a, b = lindhard_pi(x, g); assert abs(float(a - b)) < 1e-8
+        lim = float(lindhard_pi(torch.tensor(0.0, dtype=torch.float64), g)); assert abs(lim - (.5 + .5 / (1 + g ** 2))) < 1e-14
+    y = torch.logspace(-9, -3.1, 50, dtype=torch.float64, requires_grad=True); assert torch.isfinite(torch.autograd.grad(lindhard_pi(y).sum(), y)[0]).all()
+
+
+def test_self_energy_subtraction():
+    """One Gaussian charge per cubic cell: what remains of J_ii is the interaction with its images and the neutralising background."""
+    D = torch.float64; L, sig = 9.0, torch.tensor([.5], dtype=D); cell, pos = torch.eye(3, dtype=D) * L, torch.zeros(1, 3, dtype=D); kt, kf = torch.tensor(1.9, dtype=D), torch.tensor(1.5, dtype=D)
+    f = lambda m, k=kt: float(kernel(pos, cell, sig, m, k, kf, 14.0)[0, 0] - self_energy(sig, m, k, kf, 14.0)[0]); assert abs(float(self_energy(sig, "coulomb_qeq", gmax=14.0)[0]) - E2 / (.5 * np.pi ** .5)) < 1e-9
+    assert abs(f("coulomb_qeq") - E2 * (-2.8372974795 / L + 4 * np.pi * .25 / L ** 3)) < 1e-6  # Madelung constant of the simple cubic lattice plus the finite-width term
+    k = .5; R = np.stack(np.meshgrid(*[np.arange(-9, 10)] * 3, indexing="ij"), -1).reshape(-1, 3); r = L * np.linalg.norm(R[(R != 0).any(1)], axis=1); ref = E2 * (np.exp(-k * r) / r).sum() * np.exp(k ** 2 * .25) - 4 * np.pi * E2 / (k ** 2 * L ** 3)
+    assert abs(f("yukawa_tf", torch.tensor(k, dtype=D)) - ref) < 1e-5; assert all(abs(f(m)) < .1 * float(self_energy(sig, m, kt, kf, 14.0)[0]) for m in MODES[2:])
+
+
+@pytest.mark.parametrize("mode", MODES[1:])
+def test_every_head_parameter_has_a_gradient_at_the_start(mode):
+    s = ALCU; m = Blocks({NUMBER[e]: l for e, l in s["ls"].items()}); b = collate([graph(s, m, NUMBER)]); torch.manual_seed(0); h = ScreeningHead(8, m.nz, m.lmax_orb, mode); H, info = h(torch.randn(b["natoms"], 8), b)
+    assert float(info["q"].abs().max()) < .05 and float(H.abs().max()) < .2; (H * torch.randn(len(H), dtype=H.dtype)).sum().backward(); used = dict(h.named_parameters())
+    for n, q in used.items():
+        if n.startswith("glob") and (mode == "coulomb_qeq" or not n.startswith("glob.2")): continue  # k_TF and k_F do not enter the bare kernel; the first global layer follows the zero start of the last
+        assert float(q.grad.abs().max()) > 0, n
+
+
+def test_pack_roundtrip(tmp_path):
+    import json
+    from deeph_metal.io import openmx as M
+    s = CVS; d = tmp_path / "dft" / "a_0"; d.mkdir(parents=True); sh = np.stack([s["no"][s["pairs"][:, 3]], s["no"][s["pairs"][:, 4]]], 1); n = [s["el"].count(e) for e in dict.fromkeys(s["el"])]
+    for m, f in M.FILES.items(): write_h5(d / f, s["pairs"], sh, s[m])
+    (d / "POSCAR").write_text("\n".join(["x", "1.0", *[" ".join(map(repr, map(float, v))) for v in s["cell"]], " ".join(dict.fromkeys(s["el"])), " ".join(map(str, n)), "Cartesian", *[" ".join(map(repr, map(float, v))) for v in s["pos"]]]))
+    (tmp_path / "status").mkdir(); (tmp_path / "status" / "a_0").write_text("a_0 0 0 0 0 1 1 20 n <DFT> NormRD = 0.000001 Criterion = 0.0000001\n"); (tmp_path / "structures.json").write_text(json.dumps([dict(sid="a_0", split="test", group="g"), dict(sid="a_1", split="test", group="g")]))
+    info = M.pack(tmp_path, "test", tmp_path / "p.pt"); assert info == dict(split="test", n=1, missing=["a_1"]); t = M.load_pack(tmp_path / "p.pt")[0]; assert np.array_equal(t["ptr"], s["ptr"]) and np.allclose(t["vec"], s["vec"])
+    for m in ("S", "H0", "H"): assert np.array_equal(t[m], s[m].astype(np.float32))

@@ -1,196 +1,82 @@
-# `deeph-metal` 课题重构执行任务书（Claude Code 专用规范）
+# `deeph-metal` 研究与代码执行规范（极简无门禁版）
 
-> **目标读者**：在本仓库自动执行代码重构、DFT 数据生产、等变模型训练与物理评测的 Claude Code 智能体。
-> **核心定位**：彻底砍掉前期过度工程化的集群调度器与已被证伪的“无真值挑错”支线，将项目重构为一篇冲击 **PRB / PRL / npj Computational Materials** 或 **NeurIPS / ICLR AI4Science** 的硬核凝聚态物理 + 机器学习方法论文：
-> **《Fermi-Surface-Consistent Machine Learning Hamiltonians for Metals: Lindhard-Screened Nonlocal Equivariance and Debiased Stochastic Response Training》**
-
----
-
-## 0. 最高纪律红线（违反任一条即视为任务失败）
-
-1. **严禁过度工程（Anti-Overengineering）**：
-   - **禁止**编写任何自定义作业调度器、SQLite 租约库、GPU 计费账本、守护进程或故障注入框架。
-   - 所有集群提交脚本（`w003` 的 PBS 脚本、`sczd420` 的 Slurm 数组脚本）单文件不得超过 **60 行**。
-2. **严禁破坏物理对称性（Symmetry & Gauge First）**：
-   - 任何新增或修改的神经网络模块，在启动训练前**必须**通过严格的三维正常旋转 + 空间反演 $O(3)$ 等变单测（FP64 相对误差 $\le 10^{-10}$，FP32 相对误差 $\le 10^{-5}$）以及全局规范协变单测（$\Phi_i \to \Phi_i + c \implies H \to H + cS$）。
-3. **算力与数据合规边界（Data & Cluster Governance）**：
-   - **彻底禁用 `papp-gpu-bz`**：严禁 SSH 连接 `papp-gpu-bz`，严禁读取、拷贝或引用 `/small_file/home/deeph/` 下的任何组内私有数据或权重。
-   - **100% 自产公开数据**：所有训练与评测数据统一由 **24 个 CPU 节点（`w003`）** 基于公开晶体结构（基本晶体构型 / Materials Project / JARVIS-DFT）通过 OpenMX 3.9 自算生成，确保可合法打包上传至 **Colab Pro+（2000 CU，A100 80GB）** 并在论文发表时完整开源。
-   - **`sczd420`（5 × RTX 4090 24GB）共享集群铁律**：sbatch 脚本必须使用 `#SBATCH --gpus=1`（严禁写 `--gres=gpu:1`），**严禁包含 `--mem=` 参数**（会被集群 Lua 插件拒绝），**严禁触碰或取消任何 `jyt_*` 或非本人提交的作业**。
-4. **科学防泄漏底线（Scientific Hygiene）**：
-   - 所有数据集必须按**母结构（parent structure / composition-prototype）**分组划分 `train / val / locked_test`，生成 `split.json` 并记录 SHA-256。
-   - 在 Phase 5 冻结全部超参数、模型架构与随机种子之前，任何训练、选模或消融脚本读取 `locked_test` 必须直接抛出 `PermissionError`。
+> **研究主题**：面向金属体系的费米面自洽机器学习哈密顿量——解析 Lindhard 非局域金属屏蔽层 + 双独立抽样无偏随机 $k$ 点占据响应训练（`L3gg`）。
+> **代码准则**：保持当前约 1,100 行核心代码的极简风格。**不设任何人为百分比放行门禁、不写 `PermissionError` 文件锁、不校验 `split.sha256`、不造 `pilot` 过渡数据集、不补写空 YAML 配置层**。只靠 `pytest` 保证数学与物理公式零 Bug，然后直接生产数据、跑对照实验、如实呈现物理结果。
 
 ---
 
-## 1. 仓库外科手术：瘦身与目标目录架构（Phase 0）
+## 1. 集群与数据底线（仅保留真实硬件与合规约束）
 
-### 1.1 立即归档冻结的旧代码
-使用 `git mv` 将以下与新主线无关的历史包袱统一移入 `archive/v1_legacy/`（保留 Git 历史与 `reports/` 下的历史报告备查，但不再导入或维护）：
-- 调度与账本系统：`src/deeph_metal/campaign/`、`tests/test_campaign.py`、`tools/campaign.py`、`configs/campaign.yaml`
-- 已证伪的非等变网络：`src/deeph_metal/models/`、`tests/test_models.py`、`tools/run_p1_experiments.py`、`runs/p1_jax/`
-- 已停止扩展的无真值双模型挑错支线：`src/deeph_metal/experiments/`、`src/deeph_metal/physics/pair_response.py`、`src/deeph_metal/physics/pair_response_gpu.py`、`tests/test_bc_*.py`、`tools/run_bc.py`、`tools/bc_*.py`、`configs/bc_v1.yaml`
-
-### 1.2 重构后的精简代码树（核心代码控制在 2,000 行以内）
-```text
-deeph-metal-github/
-├── CLAUDE_RESEARCH_SPEC.md          # 本任务书
-├── pyproject.toml
-├── configs/
-│   ├── datasets.yaml                # 三大金属数据集生成参数与母结构划分规则
-│   └── experiments.yaml             # 架构四级消融 + 损失五臂对比固定超参
-├── src/deeph_metal/
-│   ├── io/
-│   │   └── openmx.py                # 多元素 OpenMX 输入生成与 overlap.h5 / H0.h5 / H_scf.h5 读写
-│   ├── equiv/
-│   │   ├── blocks.py                # 多元素变维度轨道块 (Z_i, Z_j) <-> e3nn irreps 正交映射
-│   │   ├── lindhard.py              # 周期性超胞解析 Lindhard / Yukawa / QEq 非局域金属屏蔽层
-│   │   ├── model.py                 # MetalDeepHE3 = H^(0) + 局域 DeepH-E3 + Lindhard 屏蔽头
-│   │   └── losses.py                # memmap 流式双独立 k 批抽样无偏占据响应损失 + 基线损失
-│   └── physics/
-│       ├── spectral.py              # 保留现有 FP64 Löwdin 广义本征求解与费米能级二分求解器
-│       └── observables.py           # 既有 5 项指标 + 解析电导率 σ/τ0、等离子体频率 ω_p、χ0(q)、径向势 ΔV(r)
-├── scripts/
-│   ├── dft_w003/                    # w003 (24 CPU 节点 PBS) OpenMX 数据生成与 SCF 初猜回代测速脚本
-│   ├── train_sczd/                  # sczd420 (5 × RTX 4090) 单纯形 Slurm 数组训练脚本 (<= 50 行)
-│   └── colab_a100/                  # Colab A100 80GB 自包含训练/大超胞推断导出包构建脚本
-└── tests/
-    ├── test_multispecies_equiv.py   # 多元素 + Lindhard 层的 O(3) 旋转/反演等变与规范协变单测
-    ├── test_debiased_kloss.py       # 双抽样随机 k 损失梯度无偏性 (对比全 k 网格精确梯度) 蒙特卡洛单测
-    └── test_transport_observables.py# 解析能带群速度 vs 中心有限差分 (< 1e-7) 与自由电子气等离子体频率单测
-```
+1. **只用自算公开数据，彻底不碰 `papp-gpu-bz`**：所有结构均基于 ASE / Alexandria PBE（CC-BY 4.0）在 `w003`（24 个 CPU 节点，PBS `cmt` 队列）用 OpenMX 3.9 自算生成（同步保存 `overlap.h5`、`hamiltonian_0.h5`、`hamiltonian.h5`），可自由打包至 Colab A100 80GB 并在发表时开源。
+2. **`sczd420`（5 × RTX 4090 24GB）提交铁律**：Slurm 脚本必须用 `#SBATCH --gpus=1`（禁用 `--gres`），**不写 `--mem=`**，不触碰任何 `jyt_*` 或他人作业。
+3. **划分原则**：所有数据集按母结构分组生成 `train.pt`、`val.pt`、`test.pt`（统一把 `locked_test` 改名为普通 `test`）。日常调参与消融只跑 `val`，所有模型训练完毕后统一在 `test` 上出最终图表。
 
 ---
 
-## 2. 三大真金属物理数据集生产（Phase 1 · `w003` 24 个 CPU 节点）
+## 2. 立即执行的四项代码修复与清理（在跑正式 DFT 与训练前完成）
 
-放弃仅含单质小应变的玩具设定。在 `w003`（PBS 队列 `cmt`）上用 OpenMX 3.9（PBE 泛函，与 DeepH-v1 兼容的 PAO 基组，关闭自旋极化与 SOC 以聚焦巡游电子屏蔽与费米面耦合本质）并行构建以下三个数据集。
+### 2.1 修复 `src/deeph_metal/equiv/lindhard.py` 的两个数学与优化硬伤
+1. **解除零初始化死梯度鞍点**：
+   当前 `ScreeningHead.__init__` 将 `self.node[-1].weight` 与 `bias[0]` 全置零，导致初始 $\chi_i \equiv 0 \implies \delta\mathbf{q} \equiv \mathbf{0}, \boldsymbol{\Phi} \equiv \mathbf{0}$，第 0 步时第一层隐藏层 `self.node[0]` 以及 $k_{\text{TF}}, k_F, \sigma, \alpha$ 的梯度全部严格为零。
+   - **改法**：将 `self.node[-1].weight` 改为小随机初始化 `nn.init.normal_(self.node[-1].weight, std=1e-2)`（初始电荷涨落仅 $10^{-3} e$ 量级，所有参数从第 1 步即可获得非零梯度）；同时将 $u_i$ 初始偏置从 `5.0 eV` 调至 `1.5 eV`（`u_min = 0.5 eV`），因为对角元 $J_{ii}$ 已自带约 $20\text{ eV}$ 的静电自硬度。
+   - 在 `lindhard_pi(x, gamma)` 中为 $x < 10^{-3}$ 增加与 $\gamma$ 连续匹配的泰勒分支：
+     `0.5 + 0.5 * (1 - x**2) * (1 / (1 + gamma**2) + (1 - 3 * gamma**2) / (3 * (1 + gamma**2)**3) * x**2)`，消除极小波矢下的 `0/0` 数值抵消。
+2. **从非局域电势 $\Phi_i$ 中扣除 $r=0$ 孤立高斯自能（避免 20 eV 局域自能淹没毫电子伏特级跨原子屏蔽信号）**：
+   当前 `kernel()` 的对角元 $J_{ii} \approx \frac{e^2}{\sqrt{\pi}\sigma_i} \approx 20\text{ eV}$ 主要由大波矢 $G \in [3, 9]\text{ \AA}^{-1}$ 贡献（该区间内 `coulomb_qeq`、`yukawa_tf`、`lindhard` 几乎无差别），直接用 `Phi = J @ q` 会使 $\Phi_i$ 中 80% 以上退化为单原子局域自能项 $J_{ii}\delta q_i$（这部分已由短程 `DeepH-E3` 拟合）。
+   - **改法**：
+     - 在 `solve_charges(J, chi, u)` 的 KKT 方程组 `K[:n, :n] = J + torch.diag(u)` 中**保留完整半正定矩阵 `J`**，确保方程严格正定可逆；
+     - 用固定 64 点 Gauss–Legendre 求积在 $[0, G_{\max}]$ 上计算孤立高斯电荷的精确一维自能积分（`coulomb_qeq`、`yukawa_tf`、`lindhard` 三种模式共用同一分母 $D(G)$）：
+       $$J_{\text{self}}(\sigma_i, k_{\text{TF}}, k_F) = \frac{2 e^2}{\pi} \int_0^{G_{\max}} \frac{G^2 \exp(-\sigma_i^2 G^2)}{D(G; k_{\text{TF}}, k_F)} \, dG$$
+     - 返回非局域电势 `phi = J @ q - j_self * q`。该式严格保持 $O(3)$ 不变性，精确剥离 $r=0$ 自相互作用，同时完整保留所有跨原子屏蔽势与有限晶胞周期性镜像的 Madelung 修正。
 
-**关键要求**：每个结构必须输出**三份矩阵**——重叠矩阵 `overlap.h5`（$S$）、**单步非自洽中性原子叠加哈密顿量 `hamiltonian_0.h5`（$H^{(0)}$，`scf.maxIter=1`，耗时不足完整 DFT 的 3%）**、以及完全自洽收敛的 `hamiltonian.h5`（$H^{\text{SCF}}$，能量收敛阈值 $10^{-7}\text{ Ha}$）。
+### 2.2 修复 `scripts/train_sczd/train.py` 每步重复建图与 CUDA 同步开销
+- 当前 `forward(ix)` 在每个训练 step 内对每个样本重复调用两次 `graph(tr[i], ..., dev)` 并重建 `L.Bloch(...)`（触发 GPU 上的 `torch.unique(R)` 同步阻塞），严重拖慢固定秒数预算下的有效步数。
+- **改法**：在训练主循环开始前一次性在 CPU 内存预构建 `tr_graphs = [graph(s, net.map, NUMBER) for s in tr]`，并为每个训练结构预构建好缓存了唯一晶格矢量索引的 `Bloch` 对象；step 内仅做 `to(collate([tr_graphs[i] for i in ix]), dev)` 与前向反传。
 
-### 2.1 数据集 A：`Metal-Defect-Screening`（实空间金属屏蔽与 Friedel 振荡试金石）
-- **物理目的**：直接证明纯局域 `DeepH-E3` 在截断半径 $R_c$ 外归零、未屏蔽 $1/r$ 静电头在金属中过屏蔽，而 Lindhard 屏蔽头能跨越截断半径复现 Friedel 振荡。
-- **体系设计**（覆盖典型 $sp$ 自由电子金属与 $d$ 带过渡金属：**Al、Cu、Nb**）：
-  - **训练集与验证集**：$2\times 2\times 2$ 与 $3\times 3\times 3$ 超胞（16–108 原子），包含完美晶格应变 + 热微扰、单空位（vacancy）、以及典型替位杂质（Al 中掺 Mg/Si，Cu 中掺 Ni/Zn，Nb 中掺 Zr/Mo）加局域弛豫微扰；每种主体金属约 180 个构型（共约 540 个构型，按缺陷类型+应变母结构分组）。
-  - **锁定大超胞外推测试集（`locked_test`）**：$4\times 4\times 4$ 与 $5\times 5\times 5$ 大超胞（108–250 原子，晶胞边长 $14\text{--}20\text{ \AA}$，远超局域消息传递半径 $R_c \approx 7\text{ \AA}$），含孤立单空位、孤立替位杂质及双金属平面界面（Al/Cu），共 45 个大超胞构型，用于评测距缺陷中心 $r \in [0, 15\text{ \AA}]$ 的实空间在位能偏移曲线 $\Delta V_i(r)$。
+### 2.3 重构 `scripts/dft_w003/gen_structures.py` 中的 Dataset A（解决 $5\times 5\times 5$ 原胞感受野穿透与信号过弱问题）
+试点 DFT 已证实：3 层 `DeepH-E3` 局域感受野约 $20\text{ \AA}$，而 $5\times 5\times 5$ FCC 原胞晶胞边长仅 $13\text{--}14\text{ \AA}$（半盒最大距离仅 $6.4\text{--}7.1\text{ \AA}$），既未超出局域感受野，三维点缺陷 $1/r^3$ 衰减后的 Friedel 起伏也仅 2–4 meV。
+- **删掉 `pilot()` 函数**。
+- **升级 `dataset_a()` 为“平面掺杂与双金属异质结长轴超胞集”**（主体仍为 **Al、Cu、Nb** 及杂质 **Mg/Si、Ni/Zn、Zr/Mo**）：
+  1. **`train` 与 `val`（短/中尺度混合构型，共约 450 个结构，按母结构分组）**：包含 $2\times 2\times 2$ 常规胞体相热应变/点缺陷构型，以及沿 $z$ 轴拉长的短周期 $1\times 1\times N_z$（常规立方胞 $N_z \in \{3, 4, 5\}$，$L_z \approx 11\text{--}20\text{ \AA}$）平面单层/半单层替位掺杂（$\delta$-doping）与短周期双金属异质结（Al/Cu、Nb/Mo、Al/$\text{Al}_{0.75}\text{Mg}_{0.25}$）。
+  2. **`test`（真正跨越局域感受野的长程屏蔽测试集，共约 48 个长柱超胞）**：采用常规立方胞沿 $z$ 轴拉长的 **$1\times 1\times N_z$（$N_z \in \{10, 12, 14\}$，$L_z = 36\text{--}56\text{ \AA}$，距界面/掺杂面半盒无重叠距离达 $18\text{--}28\text{ \AA}$，原子数仅 40–112 个！）**：
+     - **平面 $\delta$ 掺杂超胞**（Al(001) 嵌 Si/Mg 层、Cu(001) 嵌 Zn/Ni 层、Nb(001) 嵌 Mo/Zr 层）：平面积分使实空间 Friedel 振荡由 $1/r^3$ 提升为慢衰减的 $\cos(2k_F z)/z^2$，振幅提升一个数量级，且 $z$ 轴仅需 $k_z = 1$（如 $12\times 12\times 1$ $k$ 网格），OpenMX 计算极快；
+     - **长周期双金属功函数异质结**（Al/Cu(001)、Nb/Mo(001)，$L_z = 36\text{--}56\text{ \AA}$）：具有 $100\text{--}500\text{ meV}$ 的界面电荷转移与 Thomas–Fermi 偶极屏蔽阶跃，可直接暴露未屏蔽 $1/r$ `coulomb_qeq` 在金属体相内的宏观电容电场谬误，以及固定层数局域网络（测试 `blocks=2` 与 `blocks=3`）在远场电势对齐上的失效。
+- `dataset_b()`（Kagome $\text{CsV}_3\text{Sb}_5$ 原胞与 $2\times 2\times 1$ / $2\times 2\times 2$ Star-of-David & Tri-hexagonal CDW 畸变集）与 `dataset_c()`（基于 Alexandria PBE 的 `Al-Cu-Ti-V-Nb` 五元素低凸包距离非磁合金集）设计合理，保持不变（仅把 `locked_test` 字段统一改为 `test`）。
 
-### 2.2 数据集 B：`Kagome-CsV3Sb5`（费米面范霍夫奇点与 CDW 畸变试金石）
-- **物理目的**：$\text{CsV}_3\text{Sb}_5$ 在费米能级附近存在多个尖锐的鞍点范霍夫奇点（vHS），且发生 $2\times 2\times 2$ 电荷密度波（Star-of-David 与 Tri-hexagonal）畸变时会打开数个至数十 meV 的部分费米面能隙。传统实空间 H-MAE 哪怕低至 2 meV，也会算错 vHS 峰值位置与嵌套极化率 $\chi_0(\mathbf{Q}_M)$。
-- **体系设计**：
-  - 采集原胞应变/声子微扰构型（80 个）、$2\times 2\times 1$ 与 $2\times 2\times 2$ 超胞从正常态到 Star-of-David / Tri-hexagonal 连续插值路径及随机热声子叠加构型（240 个，按畸变振幅与母相分组为 `train / val / locked_test`）。
-
-### 2.3 数据集 C：`Alloy-5Elem`（多元素过渡金属合金泛化集）
-- **物理目的**：验证多元素变轨道维度下跨化学组分的迁移精度与电导率预测可靠性。
-- **体系设计**：在 `Al-Cu-Ti-V-Nb` 五元素空间内，从 Materials Project / JARVIS 选取全部稳定及亚稳金属间化合物原胞/超胞（约 120 个母晶体），每个母晶体生成 6 个应变 + 随机热位移微扰构型（共约 720 个构型，按母晶体化学式与空间群严格分组划分 `train / val / locked_test`）。
-
----
-
-## 3. 核心算法与架构实现规范（Phase 2 & Phase 3）
-
-### 3.1 多元素变维度适配器与 $H^{(0)}$ 残差主干（`equiv/blocks.py` & `equiv/model.py`）
-现有 `equiv/io.py` 与 `equiv/model.py` 硬编码了 `num_species=1`。必须按如下方式扩展为通用多元素架构：
-1. **多元素对 Wigner-3j 映射**：给定数据集中各元素的角动量列表字典 `orbital_map: dict[int, list[int]]`（键为原子序数 $Z$），对任意有序元素对 $(Z_a, Z_b)$ 构造正交 Clebsch–Gordan 投影矩阵 $C^{(Z_a, Z_b)} \in \mathbb{R}^{(n_a n_b) \times d_{ab}}$。
-2. **统一等变读出通道**：取所有有序元素对所需不可约表示在每个 $(l, p)$ 上的最大重数作为 `DeepH-E3` 的 `irreps_out_edge`，传入 `num_species=len(species_set)` 与节点种类索引 `x`。前向输出后按每条边 $e=(i \to j, \mathbf{R})$ 的种类对 $(Z_i, Z_j)$ 切片并右乘 $(C^{(Z_i, Z_j)})^\top$ 还原为形状 `(no_i, no_j)` 的矩阵块（使用扁平偏移数组 `block_ptr` 存储变长块，避免无谓零填充显存浪费）。
-3. **厄米性与初猜残差分解**：
-   $$H_e = H_e^{(0)} + \Delta H_e^{\text{SR-E3}} + \Delta H_e^{\text{LR}}, \qquad H_e \leftarrow \frac{1}{2}\left(H_e + H_{\text{rev}(e)}^\top\right)$$
-   保留开关 `--prior {h0, spline2c, none}` 以便干净消融 $H^{(0)}$ 的独立贡献。
-
-### 3.2 解析 Lindhard 非局域金属屏蔽等变层（`equiv/lindhard.py`）
-这是架构层面的核心原创模块，必须在同一套代码内通过配置开关支持 **4 级严格物理消融**（`none` / `coulomb_qeq` / `yukawa_tf` / `lindhard`）：
-
-1. **等变节点标量预测**：从 `DeepH-E3` 最后一层的节点标量不变特征 $h_i^{(0e)}$ 通过轻量 MLP 预测：
-   - 原子有效电负性驱动 $\chi_i \in \mathbb{R}$；
-   - 局域化学硬度（逆局域态密度压缩率）$u_i = \operatorname{softplus}(\tilde{u}_i) + u_{\min} > 0$（默认 $u_{\min} = 0.05\text{ Ha}$）；
-   - 按元素与角动量壳层 $(Z, \ell)$ 索引的轨道屏蔽耦合系数 $\alpha_{Z, \ell} = 1 + \tanh(\tilde{\alpha}_{Z, \ell})$（同一壳层内所有磁量子数 $m = -\ell \dots \ell$ 共享同一标量 $\alpha_{Z,\ell}$，由 Schur 引理严格保证 $O(3)$ 等变性！）；
-   - 晶胞级平均不变特征预测有效 Thomas–Fermi 屏蔽波矢 $k_{\text{TF}} = \operatorname{softplus}(\tilde{k}_{\text{TF}})$ 与有效费米波矢 $k_F = \operatorname{softplus}(\tilde{k}_F) + 0.2\text{ \AA}^{-1}$。
-2. **高斯展宽倒空间 Lindhard 格林函数核**：
-   为赋予局域原子轨道有限空间展宽 $\sigma_{Z_i}$（可学习或初始化为共价半径尺度 $\approx 0.9\text{ \AA}$）并保证倒格矢求和指数收敛，在晶胞体积 $\Omega$、非零倒格矢 $0 < |\mathbf{G}| \le G_{\max}$（默认 $G_{\max} = 4.5\text{ \AA}^{-1}$）上构造对称核矩阵：
-   $$J_{ij}^{\text{LR}} = \frac{1}{\Omega} \sum_{0 < |\mathbf{G}| \le G_{\max}} \frac{4\pi \, \exp\!\left[-\frac{1}{2}(\sigma_{Z_i}^2 + \sigma_{Z_j}^2) G^2\right]}{G^2 + k_{\text{TF}}^2 \, \Pi_\gamma\!\left(\frac{G}{2k_F}\right)} \cos\!\left(\mathbf{G} \cdot (\mathbf{r}_i - \mathbf{r}_j)\right)$$
-   其中平滑化三维 Lindhard 静态极化函数（含有限温度/Dingle 阻尼正则项 $\gamma = 0.015$ 以保证在 $x = 1$ 处对 $k_F$ 一阶导数连续有界，同时完整保留 $q = 2k_F$ Kohn 奇异折点以产生实空间 $\cos(2k_F r)/r^3$ Friedel 振荡）定义为：
-   $$\Pi_\gamma(x) = \frac{1}{2} + \frac{1 - x^2}{8x} \ln\!\left(\frac{(1 + x)^2 + \gamma^2}{(1 - x)^2 + \gamma^2}\right)$$
-   - 当模式为 `coulomb_qeq` 时：强制 $k_{\text{TF}} = 0$（退化为绝缘体未屏蔽 $1/r$ 高斯 Ewald 静电平衡）；
-   - 当模式为 `yukawa_tf` 时：强制 $\Pi_\gamma(x) \equiv 1$（退化为单调指数衰减的 Thomas–Fermi 屏蔽，无 Friedel 振荡）；
-   - 当模式为 `lindhard` 时：启用完整 $\Pi_\gamma(G / 2k_F)$。
-3. **总电荷守恒 KKT 求解与非正交基投影**：
-   在全胞电中性约束 $\sum_{i=1}^{N_{\text{atom}}} \delta q_i = 0$ 下最小化二次型能量 $\sum_i \chi_i \delta q_i + \frac{1}{2}\sum_i u_i \delta q_i^2 + \frac{1}{2}\delta\mathbf{q}^\top J^{\text{LR}} \delta\mathbf{q}$，即用 FP64 `torch.linalg.solve` 解 $(N_{\text{atom}}+1)$ 维对称线性方程组：
-   $$\begin{pmatrix} \operatorname{diag}(\mathbf{u}) + J^{\text{LR}} & \mathbf{1} \\ \mathbf{1}^\top & 0 \end{pmatrix} \begin{pmatrix} \delta\mathbf{q} \\ \mu_{\text{LR}} \end{pmatrix} = \begin{pmatrix} -\boldsymbol{\chi} \\ 0 \end{pmatrix}$$
-   求得长程屏蔽在位电势 $\boldsymbol{\Phi} = J^{\text{LR}} \delta\mathbf{q}$，最后对称投影至每条边的重叠矩阵块：
-   $$\left(\Delta H_e^{\text{LR}}\right)_{\mu\nu} = \frac{1}{2}\left(\alpha_{Z_i, \ell_\mu} \Phi_i + \alpha_{Z_j, \ell_\nu} \Phi_j\right) \left(S_e\right)_{\mu\nu}$$
-
-### 3.3 双独立抽样无偏随机 $k$ 点线性响应损失（`equiv/losses.py`）
-彻底废弃将全 $k$ 网格本征向量全部塞入 GPU 显存的旧 `Ref` 实现，改为**离线磁盘 `memmap` 预处理 + 训练时每结构仅流式读取 $2m$ 个 $k$ 点（默认 $m=4$）的无偏估计器**：
-
-1. **离线预处理缓存（磁盘存储，不占常驻显存）**：
-   对每个训练结构在密集 $k$ 网格（如按晶胞大小自适应选取使等效超胞边长 $\ge 35\text{ \AA}$ 的半布里渊区网格）做一次 FP64 广义本征分解 $H_k^* V_k = S_k V_k \operatorname{diag}(\varepsilon_k^*)$，求得真值费米能 $\mu^*$，将 `V_k`（`complex64`）、相对能级 `e_k = eps_k - mu*`（`float32`）存入磁盘 `.npy`（`mmap_mode="r"`），并额外保存两个精确全局标量与每个 $k$ 点的核范数采样权重：
-   $$D^* = \sum_{k=1}^{N_k} w_k \sum_n f'_{k,n}, \qquad M_2^* = \sum_{k=1}^{N_k} w_k \sum_n (f'_{k,n})^2, \qquad p_k = 0.9 \, \frac{w_k \|G_k\|_F}{\sum_q w_q \|G_q\|_F} + 0.1 \, w_k$$
-   其中 $G_{k,mn} = f[\varepsilon_{k,m}^* - \mu^*, \varepsilon_{k,n}^* - \mu^*]$ 为连续跨简并差商核，防御性混合权重 `0.1` 保证重要性比率 $w_k / p_k \le 10$ 严格有界。
-2. **双独立小批量无偏损失公式（核心算法原创点）**：
-   每个训练步对结构独立抽取两个大小为 $m$ 的 $k$ 点索引批次 $\mathcal{K}_1, \mathcal{K}_2 \stackrel{\text{i.i.d.}}{\sim} p$，仅将这 $2m$ 个 $k$ 点的 $V_k$ 传上 GPU，计算正交基残差 $B_k(\theta) = V_k^\dagger (H_k(\theta) - H_k^*) V_k$。对 $b \in \{1, 2\}$ 分别定义三个单批无偏统计量：
-   $$\widehat{S}_b^{(2)} = \frac{1}{m} \sum_{k \in \mathcal{K}_b} \frac{w_k}{p_k} \|G_k \circ B_k\|_F^2, \qquad \widehat{\Delta\mu}_b = \frac{1}{m D^*} \sum_{k \in \mathcal{K}_b} \frac{w_k}{p_k} \sum_n f'_{k,n} \operatorname{Re} B_{k,nn}, \qquad \widehat{C}_b = \frac{1}{m} \sum_{k \in \mathcal{K}_b} \frac{w_k}{p_k} \sum_n (f'_{k,n})^2 \operatorname{Re} B_{k,nn}$$
-   构造**严格无偏双抽样响应损失**：
-   $$\widehat{\mathcal{L}}_{\text{resp}}^{\text{unbiased}}(\theta) = \frac{1}{N_{\text{orb}}} \left[ \frac{\widehat{S}_1^{(2)} + \widehat{S}_2^{(2)}}{2} - \left(\widehat{\Delta\mu}_1 \widehat{C}_2 + \widehat{\Delta\mu}_2 \widehat{C}_1\right) + M_2^* \, \widehat{\Delta\mu}_1 \widehat{\Delta\mu}_2 \right]$$
-   - **必过数学单测（`tests/test_debiased_kloss.py`）**：由于 $\mathcal{K}_1 \perp \mathcal{K}_2$，必须用随机扰动哈密顿量在 $m=2$ 下跑 $10^4$ 次蒙特卡洛采样，验证 $\mathbb{E}[\nabla_H \widehat{\mathcal{L}}_{\text{resp}}^{\text{unbiased}}]$ 与全网格精确梯度 $\nabla_H \mathcal{L}_{\text{resp}}^{\text{full}}$ 的误差随 $T^{-1/2}$ 收敛至 $0$（$< 5\times 10^{-4}$），同时对比证明单批直接代入 $(B_{k,nn} - \widehat{\Delta\mu}_1)^2$ 存在不可消除的常数偏差，以及朴素 $|f'_k|$ 重要性采样的梯度方差显著高于 $\|G_k\|_F$ 采样。
+### 2.4 清理残余门禁与最后 3,000 行旧遗留代码
+1. 删除 `io/openmx.py`、`scripts/pack.py`、`scripts/train_sczd/train.py`、`scripts/colab_a100/build_bundle.py` 中的 `Locked` 异常、`--unlock-test` 开关、`split.sha256` 读写与 `PermissionError` 拦截；`build_bundle.py` 支持按需打包指定 split（默认 `train val`，加 `--with-test` 时连同 `test` 一起打包用于大体系推断）。
+2. 用 `git mv` 将仅服务于旧版测试的 `src/deeph_metal/physics/io.py`、`src/deeph_metal/physics/evaluator.py`、`src/deeph_metal/plotting.py`、`tests/test_physics_eval.py` 移入 `archive/v1_legacy/`；精简 `src/deeph_metal/physics/__init__.py` 只导出 `spectral` 与 `observables`；删除空的 `configs/` 与 `tools/` 目录。
+3. 运行 `python -m pytest -q`，确保现存 4 个精干测试文件（`test_multispecies_equiv.py`、`test_debiased_kloss.py`、`test_transport_observables.py`、`test_prop_metrics.py`）在修完 `lindhard.py` 自能扣除后全部通过。
 
 ---
 
-## 4. 下游真物理可观测量评估器（Phase 2 · `physics/observables.py`）
+## 3. 实验矩阵与算力分工（无审批流，直接拿数据说话）
 
-彻底告别“用占据近似训练、只拿占据误差 `E_occ` 报喜”的同义反复。在保留现有 5 项基础谱指标（`E_W`、`E_occ`、`E_sub`、`E_pop`、`E_DOS`）的同时，必须在 `physics/observables.py` 中实现以下四类凝聚态物理硬指标：
-
-1. **非正交基解析能带群速度与玻尔兹曼输运张量**：
-   在广义本征问题 $H_{\mathbf{k}} \psi_{n\mathbf{k}} = \varepsilon_{n\mathbf{k}} S_{\mathbf{k}} \psi_{n\mathbf{k}}$（满足 $\psi_{n\mathbf{k}}^\dagger S_{\mathbf{k}} \psi_{m\mathbf{k}} = \delta_{nm}$，即 $\psi_{n\mathbf{k}} = S_{\mathbf{k}}^{-1/2} u_{n\mathbf{k}}$）下，计入重叠矩阵 Pulay 导数项的解析群速度为：
-   $$\hbar v_{n\mathbf{k},\alpha} = \frac{\partial \varepsilon_{n\mathbf{k}}}{\partial k_{\text{cart},\alpha}} = \operatorname{Re}\!\left[ \psi_{n\mathbf{k}}^\dagger \left( \frac{\partial H_{\mathbf{k}}}{\partial k_{\text{cart},\alpha}} - \varepsilon_{n\mathbf{k}} \frac{\partial S_{\mathbf{k}}}{\partial k_{\text{cart},\alpha}} \right) \psi_{n\mathbf{k}} \right]$$
-   其中 $\frac{\partial M_{\mathbf{k}}}{\partial k_{\text{cart},\alpha}} = i \sum_{\mathbf{R}} (\mathbf{R}_{\text{lat}}\mathbf{A})_\alpha e^{i 2\pi \mathbf{k}_{\text{frac}} \cdot \mathbf{R}_{\text{lat}}} M(\mathbf{R})$（与 Bloch 组装相位约定严格一致，**必须在单测中与中心有限差分 $\delta k = 10^{-5}\text{ \AA}^{-1}$ 对照误差 $\le 10^{-7}\text{ eV}\cdot\text{\AA}$**）。由此计算：
-   - **Drude 等离子体频率张量** $\hbar^2 \omega_{p,\alpha\beta}^2 = \frac{4\pi e^2}{\Omega} \sum_{\mathbf{k}, n} w_{\mathbf{k}} g_s (-f'_{n\mathbf{k}}) (\hbar v_{n\mathbf{k},\alpha})(\hbar v_{n\mathbf{k},\beta})$（单位 $\text{eV}^2$，不依赖弛豫时间假设）相对误差；
-   - **化学势扫描电导率曲线** $(\sigma_{\alpha\beta}/\tau_0)(\mu + \delta\mu)$（$\delta\mu \in [-0.25, +0.25]\text{ eV}$）的曲线 $L_1$ 相对误差（专门捕捉 $\text{CsV}_3\text{Sb}_5$ 范霍夫奇点输运反常）。
-2. **静态电子极化率 / 费米面嵌套函数 $\chi_0(\mathbf{q})$**：
-   在规则 $k$ 网格上对高对称波矢路径（特别是 Kagome 布里渊区边界 CDW 波矢 $\mathbf{Q}_M$）计算：
-   $$\chi_0(\mathbf{q}) = -\frac{g_s}{\Omega} \sum_{\mathbf{k}, m, n} w_{\mathbf{k}} \frac{f(\varepsilon_{m, \mathbf{k}+\mathbf{q}} - \mu) - f(\varepsilon_{n, \mathbf{k}} - \mu)}{\varepsilon_{m, \mathbf{k}+\mathbf{q}} - \varepsilon_{n, \mathbf{k}}}$$
-   简并处自动回退至差商公式 `divided`，避免 $0/0$ 数值发散。
-3. **缺陷远场径向实空间在位势曲线 $\Delta V_i(r)$**：
-   对 `Metal-Defect-Screening` 大超胞，提取每个原子 $i$ 的净在位能偏移 $\Delta V_i = \frac{\operatorname{Tr}((H_{ii} - H_{ii}^{\text{bulk}}) S_{ii})}{\operatorname{Tr}(S_{ii}^2)}$（扣除距缺陷最远壳层的体相均值以对齐全局零点），统计局域截断外区域（$r > R_c$）的包络 RMSE 与 Friedel 振荡相位相关系数。
-4. **DFT 自洽场（SCF）热启动加速比（`scripts/dft_w003/scf_restart_bench.py`）**：
-   将模型预测的实空间哈密顿量或对应密度矩阵导回 OpenMX 作为初猜，在 `w003` 上实测 20 个测试集大超胞达到 $10^{-7}\text{ Ha}$ 收敛所需的 SCF 迭代步数与挂钟时间，对比默认中性原子初猜的加速倍数。
-
----
-
-## 5. 实验矩阵与三大算力池调度方案（Phase 4 & Phase 5）
-
-### 5.1 核心对照实验矩阵（全部采用等墙钟时间预算 + 梯度范数自动对齐初始权重 $\lambda$）
-1. **实验组 I（训练算法对比，固定主干为 `MetalDeepHE3`）**：
+### 3.1 两组核心对照实验
+1. **损失函数对比（固定 `MetalDeepHE3` 主干，等训练秒数预算）**：
    - `L0`：纯实空间矩阵损失（`MAE + RMSE`）；
-   - `L1`：实空间 + NextHAM 风格倒空间 $P/Q/PQ$ 分块损失（抽样 $2m=8$ 个 $k$ 点）；
-   - `L2`：实空间 + 单批有偏响应损失 + 朴素 $|f'_k|$ 采样（复现方差爆炸与偏差反例）；
-   - `L3`：**实空间 + 双独立抽样无偏随机 $k$ 响应损失 + $\|G_k\|_F$ 采样（本文算法）**；
-   - `L4`（Colab A100 80GB 专跑理论上限）：实空间 + 全 $k$ 网格精确占据损失 / 全网格响应损失。
-2. **实验组 II（物理屏蔽架构四级消融，固定最佳训练损失 `L3`）**：
-   - `A0`：纯局域 `DeepH-E3`（`--lr-mode none`）；
-   - `A1`：局域 + 未屏蔽 $1/r$ 高斯 Ewald 电荷平衡（`--lr-mode coulomb_qeq`，代表绝缘体静电范式）；
-   - `A2`：局域 + 单调指数 Thomas–Fermi / Yukawa 屏蔽（`--lr-mode yukawa_tf`）；
-   - `A3`：**局域 + 解析 Lindhard 金属屏蔽核（`--lr-mode lindhard`，本文完整架构）**；
-   - 外加 $H^{(0)}$ 初猜消融（`--prior h0` vs `--prior spline2c`）。
+   - `L1`：实空间 + NextHAM 风格倒空间 $P/Q/PQ$ 分块损失（每步 $2m=8$ 个 $k$ 点）；
+   - `L2`：实空间 + 单批有偏代入响应损失 + 朴素 $|f'_k|$ 采样（展示无界重要性权重与单批平方偏差问题）；
+   - `L3gg`：**实空间 + 双独立抽样无偏随机 $k$ 响应损失 + 梯度核范数 $\|G_k \circ G_k\|_F$ 防御性采样（主力方法，辅以 `L3` $\|G_k\|_F$ 对比）**；
+   - `L4occ` / `L4resp`（Colab A100 80GB 运行）：全 $k$ 网格精确占据损失与全网格响应损失参考标尺。
+2. **非局域屏蔽架构四级消融（固定主力损失 `L3gg`，重点在 Dataset A 长柱超胞上对比 `blocks=2` 与 `blocks=3`）**：
+   - `A0`：纯局域 `DeepH-E3`（`--lr-mode none`，严格单原子归一化 `norm_scope="atom"`）；
+   - `A1`：局域 + 未屏蔽 $1/r$ 高斯静电平衡（`--lr-mode coulomb_qeq`）；
+   - `A2`：局域 + 单调指数 Thomas–Fermi 屏蔽（`--lr-mode yukawa_tf`）；
+   - `A3`：**局域 + 解析 Lindhard 金属屏蔽核（`--lr-mode lindhard`）**；
+   - 另在 Dataset C 上做一次 `--prior h0` vs `--prior spline2c` 对照，量化零步初猜 $H^{(0)}$ 的收益。
 
-### 5.2 三大算力池精准分工
-- **`w003`（24 个 CPU 节点）**：Phase 1 全力生产三大 OpenMX 数据集与离线 `memmap` 缓存；Phase 5 跑高密 $24\times 24\times 24$（或超胞折合高密网格）参考输运指标与 OpenMX SCF 热启动加速测试。
-- **`sczd420`（5 张 RTX 4090 24GB）**：主力跑完实验组 I（`L0–L3`）与实验组 II（`A0–A3`）的开发集筛选及胜出方案的 **3 随机种子确认**（5 张卡刚好一次并行跑完 5 个对比臂）。
-- **Colab Pro+（2000 CU，A100 80GB）**：通过 `scripts/colab_a100/build_bundle.py` 将脱敏自算缓存打包为单个 `.tar.zst`（只含 `train` 与 `val`，测试集解锁前严禁打包 `locked_test`），在 A100 80GB 上运行显存密集的 `L4` 全网格精确谱损失上限基准，以及 Phase 5 解锁后的 250+ 原子大缺陷超胞与 $\text{CsV}_3\text{Sb}_5$ CDW 大体系推断。
+### 3.2 算力使用
+- **`w003`（24 个 CPU 节点）**：直接提交 PBS 数组生成 Dataset A、B、C 的三份矩阵（$S, H^{(0)}, H^{\text{SCF}}$），构建 `kcache`，并在训练完成后抽取 20 个测试集结构测 OpenMX SCF 热启动收敛步数缩减比。
+- **`sczd420`（5 张 RTX 4090）**：5 卡并行跑完损失组与架构组的 `val` 集对比及核心方案的 3 随机种子训练。
+- **Colab A100 80GB（2000 CU）**：专跑全 $k$ 网格 `L4occ / L4resp` 重型对照与长超胞高密 $k$ 网格输运/极化率评估。
 
 ---
 
-## 6. Claude Code 分步交付里程碑与自检门禁（Gate Checklist）
+## 4. 论文五张核心图表清单（实事求是按实测绘制）
 
-请严格按以下顺序逐步推进，**每完成一步必须运行对应单测并把结果写入 `reports/v2_progress.md`，未过门禁严禁跳到下一步**：
-
-- [ ] **Milestone 1（代码库瘦身与目录初始化）**：完成 `archive/v1_legacy/` 归档，清理失效导入，确保 `pytest -q` 在保留的 `tests/test_physics_eval.py` 与 `tests/test_prop_metrics.py` 上 100% 绿灯。
-- [ ] **Milestone 2（多元素 `MetalDeepHE3` + Lindhard 层 + 对称性门禁）**：完成 `io/openmx.py`、`equiv/blocks.py`、`equiv/lindhard.py`、`equiv/model.py`，运行 `pytest -q tests/test_multispecies_equiv.py`：
-  - 门禁：双元素（如 Al-Cu、Cs-V-Sb）随机图在任意三维正常旋转、空间反演（$\det R = -1$）下全模型（含 `lindhard` 头）FP64 等变误差 $\le 10^{-10}$、FP32 误差 $\le 10^{-5}$；单结构与 8 结构过拟合 H-MAE 分别 $\le 1.0\text{ meV}$ 与 $\le 2.5\text{ meV}$。
-- [ ] **Milestone 3（双抽样无偏随机 $k$ 损失 + 解析输运评估器门禁）**：完成 `equiv/losses.py` 与 `physics/observables.py`，运行 `pytest -q tests/test_debiased_kloss.py tests/test_transport_observables.py`：
-  - 门禁：蒙特卡洛梯度无偏性收敛斜率符合 $-0.5$（对数坐标）、单步峰值显存较全网格缓存下降 $\ge 85\%$；解析群速度与有限差分最大绝对偏差 $\le 10^{-7}\text{ eV}\cdot\text{\AA}$。
-- [ ] **Milestone 4（`w003` 数据生产与质量审计）**：提交 PBS 批量脚本生成三大数据集（含 $S, H^{(0)}, H^{\text{SCF}}$），完成电子数守恒、重叠矩阵正定性与母结构防泄漏哈希审计（冻结 `split.json` 与 `split.sha256`）。
-- [ ] **Milestone 5（开发集双实验组消融与 3 种子冻结）**：在 `sczd420` 5 × 4090 与 Colab A100 上完成实验组 I & II，仅根据 `val` 集配对 Bootstrap 统计冻结最终模型配置与超参。
-- [ ] **Milestone 6（解锁 `locked_test` 与论文主图生成）**：显式解锁测试集，一次性跑出全部测试集表格与 5 张论文核心主图：
-  1. **Fig. 1**：337 金属费米面误差传播机制图（证伪小能级间距论，展示 $R_{PQ}$ 跨带耦合与全局 $\Delta\mu$ 效应）；
-  2. **Fig. 2**：随机 $k$ 采样梯度偏差-方差缩放定律与显存/吞吐量对比图（双抽样无偏 + $\|G_k\|_F$ vs 单批有偏 / $|f'_k|$ / 全网格上限）；
-  3. **Fig. 3**：250 原子大金属缺陷超胞实空间在位势 $\Delta V(r)$ 随距离衰减与 **Friedel 振荡** 四级架构消融图（局域 vs $1/r$ QEq vs Yukawa vs Lindhard）；
-  4. **Fig. 4**：Kagome 金属 $\text{CsV}_3\text{Sb}_5$ 在 CDW 畸变下的范霍夫奇点态密度、电导率谱 $\sigma(\mu)/\tau_0$ 与嵌套极化率 $\chi_0(\mathbf{Q}_M)$ 保真度对比图；
-  5. **Fig. 5**：多元素合金跨组分泛化与回代 OpenMX 的 DFT SCF 收敛步数加速柱状图。
+1. **Fig. 1（金属哈密顿量误差传播的“相关性 vs 因果干预”反转）**：整合已有 337 金属与 Al/Nb 因果干预数据（`pq_v1` + `prop_v1`），展示为何观测偏相关指向 $R_{PQ}$、但精确分块干预下近费米能带误差由 $PP$ 主导而占据误差由 $QQ+PP$ 经化学势漂移共同决定——直接引出为何静态分块加权不如定电子数占据响应核 $G_{mn}^2 (B - \Delta\mu I)$。
+2. **Fig. 2（双抽样无偏随机 $k$ 响应训练的偏差、方差与显存效率）**：展示单批有偏代入的系统误差、朴素 $|f'_k|$ 权重的无界方差尾部，以及 `L3gg`（双抽样 + $\|G\circ G\|_F$）如何以极低显存逼近全网格 `L4` 并在等时间下击败昂贵的每步 `eigh` 精确占据监督。
+3. **Fig. 3（长周期金属异质结与平面掺杂超胞的非局域屏蔽与 Friedel 振荡）**：在 $L_z = 36\text{--}56\text{ \AA}$ 测试超胞上对比 `A0`（局域）、`A1`（$1/r$ 库仑）、`A2`（Yukawa）与 `A3`（Lindhard）沿 $z$ 轴的在位电势曲线 $\Delta V(z)$，直观呈现功函数偶极屏蔽与远场平面 Friedel 振荡相位保真度。
+4. **Fig. 4（Kagome 金属 $\text{CsV}_3\text{Sb}_5$ 范霍夫奇点与 CDW 相变物性）**：对比各方法在正常态与 $2\times 2\times 2$ CDW 畸变态下的近费米能带、态密度 vHS 峰、电导率谱 $\sigma(\mu)/\tau_0$ 以及嵌套极化率 $\chi_0(\mathbf{Q}_M)$。
+5. **Fig. 5（五元素过渡金属合金泛化与 DFT SCF 热启动加速）**：展示 `Alloy-5Elem` 测试集上的等离子体频率 $\omega_p$ / 电导率误差分布，以及预测哈密顿量回代 OpenMX 后自洽迭代步数与挂钟时间的实际加速倍数。

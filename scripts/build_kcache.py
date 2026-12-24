@@ -8,10 +8,10 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from deeph_metal.equiv import losses as L  # noqa: E402
 from deeph_metal.equiv.blocks import Blocks, graph  # noqa: E402
-from deeph_metal.io.openmx import NUMBER  # noqa: E402
+from deeph_metal.io.openmx import NUMBER, load_pack  # noqa: E402
 
 p = argparse.ArgumentParser(); p.add_argument("pack"); p.add_argument("out"); p.add_argument("--length", type=float, default=28.0); p.add_argument("--tau", type=float, default=0.05); p.add_argument("--shard", default="0/1"); a = p.parse_args()
-assert "locked_test" not in a.pack; i, n = map(int, a.shard.split("/")); rows = torch.load(a.pack, weights_only=False)[i::n]; dev = "cuda" if torch.cuda.is_available() else "cpu"; t0, size = time.time(), 0
+i, n = map(int, a.shard.split("/")); rows = load_pack(a.pack)[i::n]; dev = "cuda" if torch.cuda.is_available() else "cpu"; t0, size = time.time(), 0
 for s in rows:
     d = Path(a.out) / s["name"]
     if (d / "meta.npz").exists(): continue

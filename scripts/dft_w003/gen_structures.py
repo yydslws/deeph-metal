@@ -1,4 +1,4 @@
-"""Public structures for the three datasets. Usage: gen_structures.py {pilot|A|B|C} OUTDIR [alexandria.json]
+"""Public structures for the three datasets. Usage: gen_structures.py {A|B|C} OUTDIR [alexandria.json]
 
 Every row: sid, parent (unit of splitting), group (stratum), split, el, cell, frac. Snapshots of a parent differ only by random
 displacements, so a split by parent never puts two snapshots of one strained cell on different sides.
@@ -45,35 +45,71 @@ def assign(rows, frac_val, frac_test, seed):
     for g, ps in sorted(by.items()):
         names = sorted(ps); o = rng_of(seed, g).permutation(len(names)); nt, nv = (int(round(f * len(names))) for f in (frac_test, frac_val))
         for k, i in enumerate(o):
-            for x in ps[names[i]]: x["split"] = "locked_test" if k < nt else "val" if k < nt + nv else "train"
+            for x in ps[names[i]]: x["split"] = "test" if k < nt else "val" if k < nt + nv else "train"
     return rows
 
 
+# In-plane cells: Al, Cu 1x1 (2 atoms per layer); Nb c(2x2) (2 atoms per layer, so a half layer exists); Al/Cu 2x2 on sqrt5 x sqrt5
+# primitive surface cells (4 and 5 atoms per layer, misfit 0.5 %); Nb/Mo c(2x2) with a common in-plane constant.
+PAIR = {"AlCu": ("Al", "Cu"), "NbMo": ("Nb", "Mo"), "AlAlMg": ("Al", "Al")}
+A0 = {"Al": 4.04, "Cu": 3.63, "Nb": 3.31, "Mo": 3.147}
+
+
+def slab(m, nz):
+    """nz conventional cells along z, layers sorted along z, layer 0 at z = 0."""
+    if m in ("Nb", "Mo"): return make_supercell(bulk(m, "bcc", a=A0[m], cubic=True), [[1, 1, 0], [-1, 1, 0], [0, 0, nz]])
+    return bulk(m, "fcc", a=A0[m], cubic=True).repeat((1, 1, nz))
+
+
+def delta(m, imp, nz, cover, r, relax=0.0):
+    """One (cover = 1) or half (0.5) substituted (001) layer per period; the two adjacent gaps change by `relax`."""
+    a = slab(m, nz); z = a.positions[:, 2]; h = A0[m] / 2; lay = np.round(z / h).astype(int) % (2 * nz); on = np.nonzero(lay == 0)[0]
+    for i in on[: max(1, int(round(cover * len(on))))]: a[i].symbol = imp
+    c = a.cell[:].copy(); up = lay > 0; a.positions[up, 2] += relax; c[2, 2] += 2 * relax; a.set_cell(c); return a
+
+
+def bilayer(kind, na, nb, r, gap=0.0):
+    """Coherent (001) superlattice: na and nb conventional cells of the two metals in one common in-plane cell."""
+    A, B = PAIR[kind]
+    if kind == "AlCu":  # primitive surface cells: Al 2x2, Cu [[2,1],[-1,2]]
+        q = lambda m, t, n: make_supercell(bulk(m, "fcc", a=A0[m], cubic=True), [[*t[0], 0], [*t[1], 0], [0, 0, n]]); x, y = q(A, ((1, 1), (-1, 1)), na), None
+        prim = Atoms("Cu2", cell=[A0[B] / 2 ** .5, A0[B] / 2 ** .5, A0[B]], scaled_positions=[(0, 0, 0), (.5, .5, .5)], pbc=True); y = make_supercell(prim, [[2, 1, 0], [-1, 2, 0], [0, 0, nb]]); L = (np.linalg.norm(x.cell[0]) + np.linalg.norm(y.cell[0])) / 2; g = 2.30
+    else:
+        x, y = slab(A, na), slab(B, nb)
+        if kind == "AlAlMg":  # one of the four atoms of every conventional cell, drawn at random
+            cz = np.floor(y.positions[:, 2] / A0["Al"] + 1e-6).astype(int)
+            for n in range(nb): y[int(r.choice(np.nonzero(cz == n)[0]))].symbol = "Mg"
+        L = (np.linalg.norm(x.cell[0]) + np.linalg.norm(y.cell[0])) / 2; g = None
+    nu = {"Al": 1.06, "Cu": 1.06, "Nb": 1.33, "Mo": .86}; P, el, z0 = [], [], 0.0
+    for t, m, n in ((x, A, na), (y, B, nb)):
+        e = L / np.linalg.norm(t.cell[0]) - 1; hz = t.cell[2, 2] * (1 - nu[m] * e); f = t.get_scaled_positions() % 1.0; f[f > 1 - 1e-9] = 0; d = hz / (2 * n)  # biaxial strain with a Poisson response along z
+        step = (g or (A0[A] + A0[B]) / 4) + gap - d; P.append(np.c_[f[:, :2] * L, f[:, 2] * hz + z0]); el += t.get_chemical_symbols(); z0 += hz + step
+    return Atoms(el, cell=[L, L, z0], positions=np.concatenate(P), pbc=True)
+
+
 def dataset_a():
-    out = []
+    """train/val: 2x2x2 bulk cells plus short (001) periods of 10-23 Angstrom. test: the same motifs with periods of 38-56 Angstrom."""
+    out = []; add = lambda p, g, k, a, **q: out.append(row(f"A_{p}_{k}", f"A_{p}", g, "train", a, **q))
     for m, (s, a0, imp) in HOST.items():
-        for p in range(45):  # 30 parents at 2x2x2, 15 at 3x3x3; four snapshots each
-            n = 2 if p < 30 else 3; kind = ("perfect", "vac", *imp)[p % 4]; r = rng_of("A", m, p); base = strain(bulk(m, s, a=a0, cubic=True).repeat(n), r); amp = r.uniform(0.01, 0.10); rel = r.uniform(-0.12, 0.12)
-            for k in range(4): out.append(row(f"A_{m}{n}_{kind}_{p:02d}_{k}", f"A_{m}_{p:02d}", f"{m}{n}", "train", rattle(defect(base.copy(), kind, r, rel), r, amp), kind=kind))
-    assign(out, 0.15, 0.0, "A-split-1")
-    for m, (s, a0, imp) in HOST.items():  # locked: isolated defects in cells of 13-17 Angstrom, plus Al/Cu interfaces
-        for n in ((5, 6) if s == "fcc" else (4, 5)):
-            for kind in ("vac", *imp):
-                for k in range(2):
-                    r = rng_of("Atest", m, n, kind, k); a = bulk(m, s, a=a0).repeat(n) if s == "fcc" else bulk(m, s, a=a0, cubic=True).repeat(n)
-                    if k: a.set_cell(a.cell[:] * (1 + r.uniform(-0.02, 0.02)) ** (1 / 3), scale_atoms=True)
-                    a = defect(a, kind, r, r.uniform(-0.05, 0.05)); a = rattle(a, r, 0.02) if k else a
-                    out.append(row(f"At_{m}{n}_{kind}_{k}", f"At_{m}{n}_{kind}", "isolated", "locked_test", a, kind=kind, defect_frac=[0.0, 0.0, 0.0]))
-    for k in range(9): r = rng_of("Aint", k); out.append(row(f"At_AlCu_{k}", f"At_AlCu_{k}", "interface", "locked_test", interface(r, k), kind="interface"))
+        for p in range(14):
+            kind = ("perfect", "vac", *imp)[p % 4]; r = rng_of("A2", m, p); base = strain(bulk(m, s, a=a0, cubic=True).repeat(2), r); amp, rel = r.uniform(.01, .10), r.uniform(-.12, .12)
+            for k in range(4): add(f"{m}2_{kind}_{p:02d}", f"{m}2", k, rattle(defect(base.copy(), kind, r, rel), r, amp), kind=kind)
+        for p in range(12):
+            r = rng_of("Ad", m, p); I, nz, cov = imp[p % 2], (3, 4, 5)[(p // 2) % 3], (1.0, .5)[p // 6]; base = strain(delta(m, I, nz, cov, r, r.uniform(-.10, .10)), r, .03, .010); amp = r.uniform(.0, .08)
+            for k in range(4): add(f"{m}d{nz}_{I}{int(cov * 100)}_{p:02d}", f"{m}delta", k, rattle(base.copy(), r, amp * (k > 0)), kind="delta", imp=I, cover=cov)
+    for kind, sizes in (("AlCu", ((1, 1), (1, 2), (2, 1), (2, 2))), ("NbMo", ((1, 2), (2, 1), (2, 2), (2, 3), (3, 2))), ("AlAlMg", ((1, 2), (2, 2), (2, 3), (3, 2)))):
+        for p in range(12):
+            r = rng_of("Ai", kind, p); na, nb = sizes[p % len(sizes)]; base = strain(bilayer(kind, na, nb, r, r.uniform(-.10, .15)), r, .03, .010); amp = r.uniform(.0, .08)
+            for k in range(4): add(f"{kind}{na}{nb}_{p:02d}", kind, k, rattle(base.copy(), r, amp * (k > 0)), kind="bilayer")
+    assign(out, 0.15, 0.0, "A-split-2")
+    for m, (s, a0, imp) in HOST.items():  # ideal lattices: any variation of the on-site potential comes from the layer
+        for nz in ((10, 12, 14) if s == "fcc" else (12, 14, 16)):
+            for I in imp:
+                for cov in (1.0, .5): sid = f"At_{m}d{nz}_{I}{int(cov * 100)}"; out.append(row(sid, sid, f"{m}delta", "test", delta(m, I, nz, cov, None), kind="delta", imp=I, cover=cov))
+    for kind, sizes in (("AlCu", ((5, 5), (6, 6), (7, 7))), ("NbMo", ((6, 6), (7, 7), (8, 8)))):
+        for na, nb in sizes:
+            for k in range(2): sid = f"At_{kind}{na}{nb}_{k}"; r = rng_of("At", sid); a = bilayer(kind, na, nb, r); out.append(row(sid, sid, kind, "test", rattle(a, r, .02) if k else a, kind="bilayer"))
     return out
-
-
-def interface(r, k):
-    """Al(001) 2x2 on Cu(001) sqrt5 x sqrt5, residual misfit 0.5 %."""
-    nl = (6, 8, 8)[k % 3]; al = bulk("Al", "fcc", a=4.04, cubic=True); cu = make_supercell(bulk("Cu", "fcc", a=3.63, cubic=True), [[2, 1, 0], [-1, 2, 0], [0, 0, nl // 2]]); al = al.repeat((2, 2, nl // 2)); L = (8.08 + 3.63 * 5 ** .5) / 2
-    fa, fc = al.get_scaled_positions(), cu.get_scaled_positions(); ha, hc = al.cell[2, 2], cu.cell[2, 2]; g = 2.40 + r.uniform(-0.1, 0.2); H = ha - 2.02 + hc - 1.815 + 2 * g; sh = r.uniform(0, 1, 2)
-    pa = np.c_[fa[:, :2] * L, fa[:, 2] * ha]; pc = np.c_[((fc[:, :2] + sh) % 1) * L, fc[:, 2] * hc + ha - 2.02 + g]
-    return rattle(Atoms(["Al"] * len(pa) + ["Cu"] * len(pc), cell=[L, L, H], positions=np.r_[pa, pc], pbc=True), r, 0.02 + 0.01 * (k % 3))
 
 
 def kagome(nx=1, nz=1):
@@ -121,24 +157,10 @@ def dataset_c(entries, nmax=24, nparent=120, height=4.5):
     print(sum(map(len, by.values())), "candidates in", len(by), "systems"); return assign(out, 0.12, 0.18, "C-split-1")
 
 
-def pilot():
-    """Gate and timing set; never part of a dataset (separate random streams)."""
-    out = []; r = rng_of("pilot")
-    b2 = Atoms("AlCu", cell=np.eye(3) * 2.98, scaled_positions=[(0, 0, 0), (.5, .5, .5)], pbc=True).repeat((2, 2, 1))
-    for k in range(8): out.append(row(f"p_AlCu_{k}", f"p_AlCu_{k}", "pilot", "pilot", rattle(strain(b2.copy(), r), r, 0.05)))
-    for k in range(8): out.append(row(f"p_CVS_{k}", f"p_CVS_{k}", "pilot", "pilot", rattle(strain(kagome(), r, 0.02, 0.006), r, 0.03)))
-    q = np.linalg.qr(rng_of("rot").normal(size=(3, 3)))[0]; q *= np.sign(np.linalg.det(q))
-    for s in ("p_AlCu_0", "p_CVS_0"): x = next(y for y in out if y["sid"] == s); out.append(dict(x, sid=s + "_rot", cell=(np.array(x["cell"]) @ q.T).tolist()))
-    for m, n, kind in (("Al", 2, "vac"), ("Cu", 2, "Zn"), ("Nb", 3, "Zr"), ("Al", 3, "vac")): out.append(row(f"p_{m}{n}_{kind}", f"p_{m}{n}", "pilot", "pilot", rattle(defect(bulk(m, HOST[m][0], a=HOST[m][1], cubic=True).repeat(n), kind, r, .05), r, .03)))
-    x = next(y for y in out if y["sid"] == "p_Al2_vac"); out += [dict(x, sid=f"p_Al2_vac_k{d}", kdensity=float(d)) for d in (45, 100)]
-    out.append(row("p_CVS222", "p_CVS222", "pilot", "pilot", rattle(cdw(kagome(2, 2), 1.0, 2, "shift"), r, .02))); return out
-
-
 if __name__ == "__main__":
     which, out = sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-    rows = {"pilot": pilot, "A": dataset_a, "B": dataset_b}[which]() if which != "C" else dataset_c(json.loads(Path(sys.argv[3]).read_text()))
+    rows = {"A": dataset_a, "B": dataset_b}[which]() if which != "C" else dataset_c(json.loads(Path(sys.argv[3]).read_text()))
     dmin = min(Atoms(x["el"], cell=x["cell"], scaled_positions=x["frac"], pbc=True).get_all_distances(mic=True)[np.triu_indices(x["natoms"], 1)].min() for x in rows); par = {}
     for x in rows: assert par.setdefault(x["parent"], x["split"]) == x["split"], "parent crosses splits"
-    (out / "structures.json").write_text(json.dumps(rows)); sp = {k: sorted(x["sid"] for x in rows if x["split"] == k) for k in sorted({x["split"] for x in rows})}; t = json.dumps(dict(split=sp, parents=par), indent=0, sort_keys=True)
-    (out / "split.json").write_text(t); (out / "split.sha256").write_text(hashlib.sha256(t.encode()).hexdigest() + "  split.json\n")
-    print(which, len(rows), "structures;", {k: len(v) for k, v in sp.items()}, "; parents", len(par), "; atoms", min(x["natoms"] for x in rows), max(x["natoms"] for x in rows), "; shortest distance %.2f" % dmin)
+    (out / "structures.json").write_text(json.dumps(rows)); n = lambda k: sum(x["split"] == k for x in rows)
+    print(which, len(rows), "structures;", {k: n(k) for k in ("train", "val", "test")}, "; parents", len(par), "; atoms", min(x["natoms"] for x in rows), max(x["natoms"] for x in rows), "; shortest distance %.2f" % dmin)

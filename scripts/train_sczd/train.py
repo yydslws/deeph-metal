@@ -13,9 +13,9 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from deeph_metal.equiv import losses as L  # noqa: E402
-from deeph_metal.equiv.blocks import collate, graph  # noqa: E402
+from deeph_metal.equiv.blocks import collate, graph, to  # noqa: E402
 from deeph_metal.equiv.model import MetalDeepHE3  # noqa: E402
-from deeph_metal.io.openmx import NUMBER, Locked  # noqa: E402
+from deeph_metal.io.openmx import NUMBER, load_pack  # noqa: E402
 from deeph_metal.physics.observables import SPIN  # noqa: E402
 
 
@@ -23,15 +23,8 @@ def parse():
     p = argparse.ArgumentParser(); a = p.add_argument
     a("--pack", required=True); a("--out", required=True); a("--cache", default=""); a("--init", default=""); a("--arm", default="L0", choices=L.ARMS); a("--lam", type=float, default=1.0); a("--m", type=int, default=4)
     a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9)
-    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-atoms", type=int, default=64); a("--max-graphs", type=int, default=4); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--eval-only", action="store_true"); a("--unlock-test", action="store_true"); a("--tau", type=float, default=0.05)
+    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-atoms", type=int, default=64); a("--max-graphs", type=int, default=4); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
     return p.parse_args()
-
-
-def load(pack, split, unlock=False):
-    if split == "locked_test" and not unlock: raise Locked("locked_test stays closed until Phase 5 is frozen")
-    out = torch.load(Path(pack) / f"{split}.pt", weights_only=False)
-    for s in out: no = s["no"][s["pairs"][:, 3:]]; s["ptr"] = np.concatenate([[0], np.cumsum(no.prod(1))])
-    return out
 
 
 def batches(rows, rng, max_atoms, max_graphs):
@@ -75,20 +68,21 @@ def summary(r): return {k: float(np.nanmean([x[k] for x in r])) for k in r[0] if
 
 def main():
     a = parse(); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); krng = torch.Generator().manual_seed(a.seed + 1); dev = "cuda" if torch.cuda.is_available() else "cpu"; out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    split = "train" if (Path(a.pack) / "train.pt").exists() else "pilot"; tr = load(a.pack, split); tr = tr[: a.n_train] if a.n_train else tr; ev = tr if a.eval_train else load(a.pack, a.eval_split, a.unlock_test); om = {NUMBER[e]: l for s in tr + ev for e, l in s["ls"].items()}; rmax = max(float(np.linalg.norm(s["vec"], axis=1).max()) for s in tr + ev) + .3
+    tr = load_pack(Path(a.pack) / "train.pt"); tr = tr[: a.n_train] if a.n_train else tr; ev = tr if a.eval_train else load_pack(Path(a.pack) / f"{a.eval_split}.pt"); om = {NUMBER[e]: l for s in tr + ev for e, l in s["ls"].items()}; rmax = max(float(np.linalg.norm(s["vec"], axis=1).max()) for s in tr + ev) + .3
     ck = torch.load(a.init, map_location="cpu", weights_only=False) if a.init else None; cfg = dict(orbital_map=om, r_max=rmax, mid=a.mid, blocks=a.blocks, prior=a.prior, lr_mode=a.lr_mode) if ck is None else ck["cfg"]; net = MetalDeepHE3(**cfg).to(dev)
+    graphs = [] if a.eval_only else [graph(s, net.map, NUMBER) for s in tr]; bloch = [L.Bloch(g["R"], g["eflat"], g["row"], g["col"], g["norb"]) for g in graphs] if a.arm != "L0" else []  # built once, in host memory
     if ck: net.load_state_dict(ck["ema"])
-    else: net.fit_normaliser([collate([graph(s, net.map, NUMBER)]) for s in tr[:: max(1, len(tr) // 120)]])
+    else: net.fit_normaliser([collate([g]) for g in graphs[:: max(1, len(tr) // 120)]])
     ema = copy.deepcopy(net).eval().requires_grad_(False); opt = torch.optim.AdamW(net.parameters(), lr=a.lr, betas=(.9, .99), weight_decay=0.0, amsgrad=True); E = Evaluator(ev, net, dev, a.tau); step, used, scale, marks = 0, 0.0, 1.0, 0
     if (out / "last.pt").exists(): s = torch.load(out / "last.pt", map_location=dev, weights_only=False); net.load_state_dict(s["net"]); ema.load_state_dict(s["ema"]); opt.load_state_dict(s["opt"]); step, used, scale, marks = s["step"], s["used"], s["scale"], s["marks"]; rng.bit_generator.state = s["rng"]; krng.set_state(s["krng"].cpu())
     caches = [L.KCache(Path(a.cache) / s["name"]) for s in tr] if a.arm != "L0" else None; log = open(out / "log.jsonl", "a")
     if step == 0: print("params", sum(p.numel() for p in net.parameters()), "train", len(tr), "eval", len(ev), "r_max %.2f" % rmax, "irreps", net.map.irreps, flush=True)
 
     def forward(ix):
-        b = collate([graph(tr[i], net.map, NUMBER, dev) for i in ix]); P = net(b); aux = P.new_zeros(())
+        b = to(collate([graphs[i] for i in ix]), dev); P = net(b); aux = P.new_zeros(())
         if a.arm != "L0":
             for n, i in enumerate(ix):
-                g = graph(tr[i], net.map, NUMBER, dev); lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = caches[i].load(np.arange(caches[i].nk), dev) if a.arm.startswith("L4") else None; aux = aux + L.aux_loss(a.arm, caches[i], L.Bloch(g["R"], g["eflat"], g["row"], g["col"], g["norb"]), P[lo:hi] - b["H"][lo:hi].to(P), a.m, krng, full) / len(ix)
+                lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = caches[i].load(np.arange(caches[i].nk), dev) if a.arm.startswith("L4") else None; aux = aux + L.aux_loss(a.arm, caches[i], bloch[i].to(dev), P[lo:hi] - b["H"][lo:hi].to(P), a.m, krng, full) / len(ix)
         return P, L.loss_h(P, b["H"], b["fptr"]), aux
 
     def evaluate(tag):

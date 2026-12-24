@@ -47,6 +47,9 @@ class Bloch:
     def __init__(self, R, eflat, row, col, norb):
         self.R, r = torch.unique(R, dim=0, return_inverse=True); self.r, self.idx, self.n = r[eflat], row * norb + col, norb
 
+    def to(self, dev):
+        b = object.__new__(Bloch); b.n = self.n; b.R, b.r, b.idx = (x.to(dev, non_blocking=True) for x in (self.R, self.r, self.idx)); return b
+
     def __call__(self, flat, k):
         ph = 2 * math.pi * (torch.as_tensor(k, dtype=torch.float64, device=flat.device) @ self.R.T); c, s = torch.cos(ph).to(flat)[:, self.r], torch.sin(ph).to(flat)[:, self.r]; z = flat.new_zeros(len(ph), self.n ** 2)
         M = torch.complex(z.index_add(1, self.idx, c * flat), z.index_add(1, self.idx, s * flat)).reshape(-1, self.n, self.n); return (M + M.mH) / 2
