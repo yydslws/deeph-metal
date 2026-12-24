@@ -58,7 +58,7 @@ class Blocks:
 
     def to_flat(self, y, b):
         idx, val = [], []
-        for p, e, f in b["groups"]: idx.append(f.reshape(-1)); val.append((y[e][:, self.sel[p].to(e.device)] @ self.C[p].to(y).T).reshape(-1))
+        for p, e, f in b["groups"]: idx.append(f.reshape(-1)); val.append((y.index_select(0, e).index_select(1, self.sel[p].to(e.device)) @ self.C[p].to(y).T).reshape(-1))
         return y.new_zeros(b["nflat"]).index_copy(0, torch.cat(idx), torch.cat(val))
 
 

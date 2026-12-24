@@ -23,16 +23,17 @@ def parse():
     p = argparse.ArgumentParser(); a = p.add_argument
     a("--pack", required=True); a("--out", required=True); a("--cache", default=""); a("--init", default=""); a("--arm", default="L0", choices=L.ARMS); a("--lam", type=float, default=1.0); a("--m", type=int, default=4)
     a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9)
-    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-atoms", type=int, default=64); a("--max-graphs", type=int, default=4); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
+    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-edges", type=int, default=20000); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
     return p.parse_args()
 
 
-def batches(rows, rng, max_atoms, max_graphs):
-    """Random order, filled greedily up to an atom budget; a larger structure forms its own batch."""
+def batches(rows, rng, max_edges):
+    """Random order, filled greedily up to an edge budget (memory follows edges: about 0.75 GB per 1000 with three blocks); a larger structure forms its own batch.
+    The step time is set by operator dispatch on the CPU, so small batches waste the GPU."""
     out, cur, n = [], [], 0
     for i in rng.permutation(len(rows)):
-        k = len(rows[i]["el"])
-        if cur and (n + k > max_atoms or len(cur) == max_graphs): out.append(cur); cur, n = [], 0
+        k = len(rows[i]["pairs"])
+        if cur and n + k > max_edges: out.append(cur); cur, n = [], 0
         cur.append(int(i)); n += k
     return out + [cur]
 
@@ -88,7 +89,8 @@ def main():
         b = to(collate([graphs[i] for i in ix]), dev); P = net(b); aux = P.new_zeros(())
         if a.arm != "L0":
             for n, i in enumerate(ix):
-                lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = tuple(x.to(dev, non_blocking=True) for x in dense[i]) if dense else None; aux = aux + L.aux_loss(a.arm, caches[i], bloch[i].to(dev), P[lo:hi] - b["H"][lo:hi].to(P), a.m, krng, full) / len(ix)
+                lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = tuple(x.to(dev, non_blocking=True) for x in dense[i]) if dense else None
+                d = P[lo:hi] - b["H"][lo:hi].to(P); q = d.detach().requires_grad_(); v = L.aux_loss(a.arm, caches[i], bloch[i].to(dev), q, a.m, krng, full); aux = aux + (v.detach() + (torch.autograd.grad(v, q)[0] * (d - q.detach())).sum()) / len(ix)  # value v, gradient dv/dd; the k-space graph of one structure is freed before the next
         return P, L.loss_h(P, b["H"], b["fptr"]), aux
 
     def evaluate(tag):  # intermediate marks use every third structure, the final evaluation uses all
@@ -99,11 +101,11 @@ def main():
     if a.eval_only: return evaluate(f"final_{a.eval_split}")
     if a.arm != "L0" and step == 0:  # one fixed scale from the output-gradient norms of eight training batches
         u = v = 0.0
-        for ix in batches(tr, np.random.default_rng(0), a.max_atoms, a.max_graphs)[:8]: P, lh, la = forward(ix); u += float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()); v += float(torch.autograd.grad(la, P)[0].norm())
+        for ix in batches(tr, np.random.default_rng(0), a.max_edges)[:8]: P, lh, la = forward(ix); u += float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()); v += float(torch.autograd.grad(la, P)[0].norm())
         scale = float(np.clip(u / max(v, 1e-30), 1e-6, 1e8)); print("aux scale %.4g" % scale, flush=True)
     todo, t_start, bad, hist, t_save = [], time.time(), 0, [], time.time()
     while used < a.seconds and time.time() - t_start < a.wall:
-        if not todo: todo = batches(tr, rng, a.max_atoms, a.max_graphs)
+        if not todo: todo = batches(tr, rng, a.max_edges)
         dev == "cuda" and torch.cuda.synchronize(); t0 = time.time(); f = min(used / a.seconds, 1.0); lr = a.lr * min(1, (step + 1) / 200) * ((0.01 + .99 * .5 * (1 + math.cos(math.pi * f))) if a.schedule == "cosine" else 1.0)
         for q in opt.param_groups: q["lr"] = lr
         P, lh, la = forward(todo.pop()); opt.zero_grad(set_to_none=True); (lh + a.lam * scale * la).backward(); gn = torch.nn.utils.clip_grad_norm_(net.parameters(), a.clip)

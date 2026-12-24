@@ -94,4 +94,4 @@ class MetalDeepHE3(nn.Module):
         H = self.map.to_flat(m + s * y.double(), b)
         if self.cfg["prior"] == "h0": H = H + b["H0"]
         if self.head is not None: lr, info = self.head(h, b); H = H + lr
-        H = (0.5 * (H + H[b["tperm"]])).to(dt); return (H, info) if return_info else H
+        H = (0.5 * (H + H.index_select(0, b["tperm"]))).to(dt); return (H, info) if return_info else H

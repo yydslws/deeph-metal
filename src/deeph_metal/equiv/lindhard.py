@@ -71,8 +71,8 @@ def project(phi, alpha_row, alpha_col, S, b):
     Shell factors act on the fluctuation only: with a factor on the full potential, Phi -> Phi + c would not give H -> H + cS.
     """
     n = len(b["aptr"]) - 1; cnt = torch.bincount(b["batch"], minlength=n).to(phi); mean = phi.new_zeros(n).index_add(0, b["batch"], phi) / cnt
-    d = phi - mean[b["batch"]]; i, j = b["edge_index"][:, b["eflat"]]
-    return (mean[b["batch"][i]] + 0.5 * (alpha_row * d[i] + alpha_col * d[j])) * S
+    m = mean.index_select(0, b["batch"]); d = phi - m; i, j = b["edge_index"][:, b["eflat"]]
+    return (m.index_select(0, i) + 0.5 * (alpha_row * d.index_select(0, i) + alpha_col * d.index_select(0, j))) * S
 
 
 class ScreeningHead(nn.Module):
@@ -96,4 +96,4 @@ class ScreeningHead(nn.Module):
             v = (p["sigma"][a:z], self.mode, p["ktf"][n], p["kf"][n], self.gmax, self.gamma); J = kernel(b["pos"][a:z].double(), b["cell"][n].double(), *v)
             x, y = solve_charges(J, p["chi"][a:z], p["u"][a:z], self_energy(*v)); q.append(x); phi.append(y)
         p["q"], p["phi"] = torch.cat(q), torch.cat(phi); i, j = b["edge_index"][:, b["eflat"]]
-        return project(p["phi"], p["alpha"][b["x"][i], b["lrow"]], p["alpha"][b["x"][j], b["lcol"]], b["S"].double(), b), p
+        a, w = p["alpha"].reshape(-1), p["alpha"].shape[1]; return project(p["phi"], a.index_select(0, b["x"][i] * w + b["lrow"]), a.index_select(0, b["x"][j] * w + b["lcol"]), b["S"].double(), b), p
