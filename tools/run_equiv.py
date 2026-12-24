@@ -62,8 +62,8 @@ class Evaluator:
         d = H - r["H"]; s = float((d * r["S"]).sum() / (r["S"] ** 2).sum()); e = d - s * r["S"]; on = np.linalg.norm(r["vec"], axis=1) < 1e-6; out.update(sid=r["sid"], parent=r["parent"], H_MAE=1e3 * np.abs(e).mean(), H_MAE_raw=1e3 * np.abs(d).mean(), H_MAE_on=1e3 * np.abs(e[on]).mean(), H_MAE_off=1e3 * np.abs(e[~on]).mean(), H_MAE_near=1e3 * np.abs(e[~on & (np.linalg.norm(r["vec"], axis=1) < 4)]).mean(), kappa=c["b"].cond)
         return out
 
-    def all(self, Hs):
-        with ThreadPoolExecutor(int(os.environ.get("EVAL_THREADS", 4))) as ex: return list(ex.map(self.one, range(len(self.rows)), Hs))
+    def all(self, Hs, ids=None):
+        with ThreadPoolExecutor(int(os.environ.get("EVAL_THREADS", 4))) as ex: return list(ex.map(self.one, ids if ids is not None else range(len(self.rows)), Hs))
 
 
 def summary(rows):
@@ -77,7 +77,10 @@ def train(a):
     from deeph_metal.equiv.data import collate, graph, to
     from deeph_metal.equiv.losses import AUX, Ref, aux_loss, loss_h
     from deeph_metal.equiv.model import HNet
-    torch.manual_seed(a.seed); np.random.seed(a.seed); dev = "cuda" if torch.cuda.is_available() else "cpu"; out = Path(a.out); out.mkdir(parents=True, exist_ok=True); t_start = time.time(); torch.backends.cuda.matmul.allow_tf32 = False
+    torch.manual_seed(a.seed); np.random.seed(a.seed); dev = "cuda" if torch.cuda.is_available() else "cpu"; W, rk = int(os.environ.get("WORLD_SIZE", 1)), int(os.environ.get("RANK", 0))
+    if W > 1: import torch.distributed as dist; dist.init_process_group("gloo")
+    if rk: sys.stdout = open(os.devnull, "w")
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True); t_start = time.time(); torch.backends.cuda.matmul.allow_tf32 = False
     rows = load(a.data); sp = split(rows); tr = sp["train"][: a.n_train] if a.n_train else sp["train"]; ev = tr if a.eval_train else sp[a.eval_split]
     gs = [graph(r) for r in tr]; ge = [graph(r) for r in ev]; rmax = max(float(np.linalg.norm(r["vec"], axis=1).max()) for r in rows) + .3   # geometry only
     ck = torch.load(a.init, map_location="cpu", weights_only=False) if a.init else None; net = HNet(**ck["cfg"]) if ck else HNet(tr[0]["ls"], rmax, mid=a.mid, blocks=a.blocks); net = net.to(dev)
@@ -101,25 +104,35 @@ def train(a):
             ix = list(range(q * a.bs, (q + 1) * a.bs)); P, lh, ptr = losses(ix); la = aux_loss(a.arm, [refs[i].to(dev) for i in ix], P, ptr); u = torch.autograd.grad(lh, P, retain_graph=True)[0].norm(); v = torch.autograd.grad(la, P)[0].norm(); g1, g2 = g1 + float(u), g2 + float(v)
         sc = float(np.clip(g1 / max(g2, 1e-30), 1e-6, 1e6)); print("aux scale", sc)
     def evaluate(tag):
+        if W > 1: dist.barrier()
         t0 = time.time(); Hs = []
         with torch.no_grad():
-            for g in ge: P = ema(to(collate([g]), dev)); Hs.append(P.double().cpu().numpy())
-        r = E.all(Hs); s = summary(r); s.update(tag=tag, step=step, sec=used, eval_sec=time.time() - t0, peak_gb=torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0, cache_sec=t_cache, scale=sc, arm=a.arm, lam=a.lam, seed=a.seed); log.write(json.dumps(s) + "\n"); log.flush(); (out / f"eval_{tag}.json").write_text(json.dumps(r)); print(tag, step, round(used), {k: round(v, 5) for k, v in s.items() if k in ("H_MAE", "E_W", "E_occ", "E_pop", "E_DOS", "resp_rel_err", "E_W_p95")}, flush=True); return s
-    def save(name): torch.save(dict(cfg=net.cfg, net=net.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step, used=used, scale=sc, rng=rng.bit_generator.state, args=vars(a)), out / f"{name}.pt")
+            for j, g in enumerate(ge):
+                if j % W != rk: continue
+                P = ema(to(collate([g]), dev)); Hs.append(P.double().cpu().numpy())
+        r = E.all(Hs, list(range(rk, len(ge), W)))
+        if W > 1: z = [None] * W; dist.all_gather_object(z, r); r = sorted(sum(z, []), key=lambda q: q['sid'])
+        if rk: return
+        s = summary(r); s.update(tag=tag, step=step, sec=used, eval_sec=time.time() - t0, peak_gb=torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0, cache_sec=t_cache, scale=sc, arm=a.arm, lam=a.lam, seed=a.seed); log.write(json.dumps(s) + "\n"); log.flush(); (out / f"eval_{tag}.json").write_text(json.dumps(r)); print(tag, step, round(used), {k: round(v, 5) for k, v in s.items() if k in ("H_MAE", "E_W", "E_occ", "E_pop", "E_DOS", "resp_rel_err", "E_W_p95")}, flush=True); return s
+    def save(name): rk or torch.save(dict(cfg=net.cfg, net=net.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step, used=used, scale=sc, rng=rng.bit_generator.state, args=vars(a)), out / f"{name}.pt")
     if step == 0: evaluate("init")
-    todo = []; stepmarks = [int(x) for x in a.eval_steps.split(",") if x]; secmarks = [float(x) for x in a.eval_secs.split(",") if x]; next_ev = used + a.eval_every; bad = 0; hist = []
-    while used < a.seconds and step < a.max_steps and time.time() - t_start < a.wall:
+    todo = []; stepmarks = [int(x) for x in a.eval_steps.split(",") if x]; secmarks = [float(x) for x in a.eval_secs.split(",") if x]; next_ev = used + a.eval_every; bad, wall = 0, 0.0; hist = []
+    while used < a.seconds and step < a.max_steps and wall < a.wall:
         if dev == "cuda": torch.cuda.synchronize()
         t0 = time.time()
-        if len(todo) < a.bs: todo = list(order())
-        ix, todo = todo[: a.bs], todo[a.bs:]
+        if len(todo) < a.bs * W: todo = list(order())
+        ix, todo = todo[rk * a.bs: (rk + 1) * a.bs], todo[a.bs * W:]
         if a.schedule == "cosine":
             f = min(used / a.seconds, step / a.max_steps if a.max_steps < 10 ** 8 else 0) if a.max_steps < 10 ** 8 else used / a.seconds; lr = a.lr * min(1, (step + 1) / 200) * (0.01 + .99 * .5 * (1 + math.cos(math.pi * min(f, 1))))
         else: lr = a.lr * min(1, (step + 1) / 50)
         for q in opt.param_groups: q["lr"] = lr
         P, lh, ptr = losses(ix); L = lh
         if a.arm != "M0": la = aux_loss(a.arm, [refs[i].to(dev) for i in ix], P, ptr); L = L + a.lam * sc * la
-        opt.zero_grad(set_to_none=True); L.backward(); n = torch.nn.utils.clip_grad_norm_(net.parameters(), a.clip)
+        opt.zero_grad(set_to_none=True); L.backward()
+        if W > 1:
+            q = [p for p in net.parameters() if p.requires_grad]; v = torch.cat([(p.grad if p.grad is not None else torch.zeros_like(p)).reshape(-1) for p in q]); dist.all_reduce(v); v /= W; k = 0
+            for p in q: p.grad = v[k: k + p.numel()].view_as(p).clone(); k += p.numel()
+        n = torch.nn.utils.clip_grad_norm_(net.parameters(), a.clip)
         if torch.isfinite(n): opt.step()
         else: bad += 1; assert bad < 20, "non-finite gradients"
         step += 1; d = min(a.ema, (1 + step) / (10 + step))
@@ -127,11 +140,15 @@ def train(a):
         hist.append(float(lh.detach()))
         if dev == "cuda": torch.cuda.synchronize()
         used += time.time() - t0
+        if W > 1: u = torch.tensor([used, time.time() - t_start]); dist.broadcast(u, 0); used, wall = u.tolist()
+        else: wall = time.time() - t_start
         if step in stepmarks: evaluate(f"step{step}"); save(f"step{step}")
         while secmarks and used >= secmarks[0]: s = secmarks.pop(0); (evaluate(f"sec{int(s)}"), save(f"sec{int(s)}")) if used - s < 60 else None
         if used >= next_ev: next_ev = used + a.eval_every; print("loss_h", 1e3 * np.mean(hist), "steps/s", len(hist) / a.eval_every, "skipped", bad); hist = []; evaluate("mid"); save("last")
     if used < a.seconds and step < a.max_steps: save("last"); print("paused at", step, round(used), "s; rerun the same command to continue"); return
-    evaluate("final"); save("last"); (out / "done").write_text(f"{step} {used} {time.time()-t_start}\n")
+    evaluate("final"); save("last")
+    if rk: return
+    (out / "done").write_text(f"{step} {used} {time.time()-t_start}\n")
     b = HNet(**net.cfg).to(dev); b.load_state_dict(torch.load(out / "last.pt", map_location=dev, weights_only=False)["ema"]); q = to(collate([ge[0]]), dev)
     with torch.no_grad(): print("reload max diff", float((b(q) - ema(q)).abs().max()), "wall", time.time() - t_start)
 
