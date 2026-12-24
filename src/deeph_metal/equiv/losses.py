@@ -37,7 +37,7 @@ def solve_mu(e, w, ne, tau, it=80):
 
 def half_mesh(cell, length: float = 35.0):
     """Gamma-centred odd mesh with n_i |a_i| >= length (Angstrom), reduced by k -> -k. Returns fractional k and weights."""
-    n = [max(1, math.ceil(length * x)) for x in np.linalg.norm(np.linalg.inv(np.asarray(cell)).T, axis=1)]; n = [x + (x % 2 == 0) for x in n]
+    n = [max(1, math.ceil(length * x)) for x in np.linalg.norm(np.linalg.inv(torch.as_tensor(cell, dtype=torch.float64).cpu().numpy()).T, axis=1)]; n = [x + (x % 2 == 0) for x in n]
     g = np.stack(np.meshgrid(*[np.arange(-(x // 2), x // 2 + 1) for x in n], indexing="ij"), -1).reshape(-1, 3); s = (g[:, 0] > 0) | ((g[:, 0] == 0) & ((g[:, 1] > 0) | ((g[:, 1] == 0) & (g[:, 2] >= 0))))
     g = g[s]; w = np.where((g == 0).all(1), 1.0, 2.0); return g / np.array(n), w / w.sum()
 
