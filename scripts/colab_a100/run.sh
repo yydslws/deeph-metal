@@ -11,7 +11,7 @@ fi
 export DEEPHE3_PATH=$HERE/DeepH-E3 PYTHONUNBUFFERED=1; mkdir -p "$OUT" "$KC"; "$PY" -c "import torch; print(torch.__version__, torch.cuda.get_device_name() if torch.cuda.is_available() else 'cpu')"; df -h "$KC" | tail -1; free -g 2>/dev/null | sed -n 2p
 grep -vE '^ *(#|$)' "$LIST" | while read -r P NAME ARGS; do
   [ -f "$OUT/$NAME/done" ] && { echo "$NAME finished"; continue; }
-  case "$ARGS" in *"--arm L0"*) ;; *) for i in 0 1 2 3; do "$PY" -W ignore code/scripts/build_kcache.py "packs/$P/train.pt" "$KC/$P" --length "${LENGTH:-28}" --shard $i/4 > "$KC/$P.$i.log" 2>&1 < /dev/null & done; wait; du -sh "$KC/$P";; esac
+  case "$ARGS" in *"--arm L0"*) ;; *) n=$(nproc); for ((i=0; i<n; i++)); do OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES= "$PY" -W ignore code/scripts/build_kcache.py "packs/$P/train.pt" "$KC/$P" --length "${LENGTH:-28}" --shard $i/$n > "$KC/$P.$i.log" 2>&1 < /dev/null & done; wait; du -sh "$KC/$P";; esac
   echo "$(date +%T) $NAME: $ARGS"; "$PY" -W ignore code/scripts/train_sczd/train.py --pack "packs/$P" --cache "$KC/$P" --out "$OUT/$NAME" $ARGS < /dev/null 2>&1 | tee -a "$OUT/$NAME.log" | grep --line-buffered -vE '^step .*[13579]00 '
 done
 if [ -f packs/A/test.pt ]; then  # site-potential profiles of the long cells, no diagonalisation
