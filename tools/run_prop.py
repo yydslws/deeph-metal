@@ -93,7 +93,7 @@ def score_one(a):
             row["C1"] = compute_realspace_h_mae(sa.H_R, sb.H_R, sa.S_R)["H_MAE_aligned_meV"]
             D, _ = residual(A, B, b)
             row["D_orth"] = 1e3 * float(np.sqrt(np.einsum("k,kij->", b.w, np.abs(D) ** 2) / n))
-            f = five(A, B, b, window=o["window"], union_window=True)
+            f = five(A, B, b, window=o["window"], sigma=o["sigma"], union_window=True)
             row.update(C2=f["E_W"], C3=f["E_occ"], dE_W=f["E_W"], dE_occ=f["E_occ"], dE_sub=f["E_sub"], dE_pop=f["E_pop"], dE_DOS=f["E_DOS"])
             ra, rb = response(A, D, b), response(B, -D, b)
             na, nb = response(A, D, b, with_dmu=False), response(B, -D, b, with_dmu=False)
@@ -114,7 +114,7 @@ def label_one(a):
             ref, sa = load(src, (src / "hamiltonian.h5").resolve(), r["nelect"]), load(t, (t / "A.h5").resolve(), r["nelect"])
             k, m, b = setup(ref, r, o); n = ref.n_ao
             R, P = (state(bloch(s.H_R, k, n), b, o["tau"]) for s in (ref, sa))
-            row.update(five(R, P, b, window=o["window"]))
+            row.update(five(R, P, b, window=o["window"], sigma=o["sigma"]))
             D, c = residual(R, P, b)
             row.update(components(R, D, b, window=o["window"]))
             row["H_MAE"] = compute_realspace_h_mae(ref.H_R, sa.H_R, ref.S_R)["H_MAE_aligned_meV"]
@@ -159,7 +159,7 @@ def mechanism(R, D, b, o):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("mode", choices=["plan", "score", "label"]); p.add_argument("--base", default=str(Path.home() / "lws")); p.add_argument("--out"); p.add_argument("--sids"); p.add_argument("--shard", default="0/1")
-    p.add_argument("--tau", type=float, default=.05); p.add_argument("--window", type=float, default=.25); p.add_argument("--mesh-scale", type=float, default=1.0); p.add_argument("--mech", action="store_true"); p.add_argument("--nw", type=int, default=12)
+    p.add_argument("--tau", type=float, default=.05); p.add_argument("--window", type=float, default=.25); p.add_argument("--sigma", type=float, default=.05); p.add_argument("--mesh-scale", type=float, default=1.0); p.add_argument("--mech", action="store_true"); p.add_argument("--nw", type=int, default=12)
     a = p.parse_args(); rows = structures(Path(a.base))
     if a.sids: keep = set(Path(a.sids).read_text().split()); rows = [r for r in rows if r["sid"] in keep]
     i, m = map(int, a.shard.split("/")); rows = sorted(rows, key=lambda r: (-r["natoms"], r["sid"]))[i::m]
@@ -167,7 +167,7 @@ def main():
         from collections import Counter
         return print(json.dumps(dict(Counter(r["domain"] for r in rows)))), print("dry run: nothing submitted")
     tmp = Path(a.out).parent / "tmp"; tmp.mkdir(parents=True, exist_ok=True)
-    o = dict(tau=a.tau, window=a.window, mesh_scale=a.mesh_scale, mech=a.mech, tmp=str(tmp)); t0 = time.time()
+    o = dict(tau=a.tau, window=a.window, sigma=a.sigma, mesh_scale=a.mesh_scale, mech=a.mech, tmp=str(tmp)); t0 = time.time()
     with ProcessPoolExecutor(a.nw) as ex: res = list(ex.map(score_one if a.mode == "score" else label_one, [(r, dict(o, sid_seed=r["sid"])) for r in rows], chunksize=1))
     Path(a.out).write_text(json.dumps(res)); print(a.mode, len(res), "ok", sum(r["status"] == "ok" for r in res), round(time.time() - t0), "s"); [print(r["sid"], r["status"]) for r in res if r["status"] != "ok"]
 
