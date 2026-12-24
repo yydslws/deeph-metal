@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from ase import Atoms
 from ase.build import bulk, make_supercell
+from ase.geometry import minkowski_reduce
 
 HOST = {"Al": ("fcc", 4.04, ("Mg", "Si")), "Cu": ("fcc", 3.63, ("Ni", "Zn")), "Nb": ("bcc", 3.31, ("Zr", "Mo"))}
 C5 = ("Al", "Cu", "Ti", "V", "Nb")
@@ -20,6 +21,11 @@ def rng_of(*key): return np.random.default_rng(int(hashlib.sha256("|".join(map(s
 def strain(a, r, vol=0.03, dev=0.012):
     e = r.normal(0, dev, (3, 3)); e = (e + e.T) / 2; e -= np.eye(3) * np.trace(e) / 3
     a.set_cell(a.cell[:] @ (np.eye(3) * (1 + r.uniform(-vol, vol)) ** (1 / 3) + e), scale_atoms=True); return a
+
+
+def reduce_cell(a):
+    """Same crystal in its Minkowski-reduced cell. Skew primitive cells would need up to 30 times more k points."""
+    a.set_cell(minkowski_reduce(a.cell)[0]); a.wrap(); return a
 
 
 def rattle(a, r, amp):
@@ -147,9 +153,9 @@ def dataset_c(entries, nmax=24, nparent=120, height=4.5):
     for d in sorted(entries, key=lambda d: (d["attributes"]["_alexandria_hull_distance"], d["id"])):
         t = d["attributes"]; key = (t["chemical_formula_reduced"], t["_alexandria_space_group"])
         if key in seen or abs(t.get("_alexandria_magnetization") or 0) / t["nsites"] > 0.05 or t["nsites"] > 16: continue
-        a = Atoms(t["species_at_sites"], positions=t["cartesian_site_positions"], cell=t["lattice_vectors"], pbc=True); h = 1 / np.linalg.norm(np.linalg.inv(a.cell[:]).T, axis=1); rep = np.ceil(height / h - 1e-6).astype(int)
+        a = reduce_cell(Atoms(t["species_at_sites"], positions=t["cartesian_site_positions"], cell=t["lattice_vectors"], pbc=True)); h = 1 / np.linalg.norm(np.linalg.inv(a.cell[:]).T, axis=1); rep = np.ceil(height / h - 1e-6).astype(int)
         while len(a) * rep.prod() > nmax and rep.max() > 1: rep[np.argmax(rep * h * (rep > 1))] -= 1
-        seen.add(key); by.setdefault("-".join(sorted(set(t["elements"]))), []).append((key, d["id"], t["_alexandria_hull_distance"], a.repeat(tuple(int(x) for x in rep))))
+        seen.add(key); by.setdefault("-".join(sorted(set(t["elements"]))), []).append((key, d["id"], t["_alexandria_hull_distance"], reduce_cell(a.repeat(tuple(int(x) for x in rep)))))
     pick = [q[i] for i in range(max(map(len, by.values()))) for _, q in sorted(by.items()) if i < len(q)][:nparent]; out = []
     for key, jid, eh, a in pick:
         r = rng_of("C", jid)

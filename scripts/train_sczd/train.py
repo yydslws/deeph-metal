@@ -23,7 +23,7 @@ def parse():
     p = argparse.ArgumentParser(); a = p.add_argument
     a("--pack", required=True); a("--out", required=True); a("--cache", default=""); a("--init", default=""); a("--arm", default="L0", choices=L.ARMS); a("--lam", type=float, default=1.0); a("--m", type=int, default=4)
     a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9)
-    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-atoms", type=int, default=64); a("--max-graphs", type=int, default=4); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
+    a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-atoms", type=int, default=64); a("--max-graphs", type=int, default=4); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
     return p.parse_args()
 
 
@@ -43,9 +43,12 @@ class Evaluator:
 
     def solve(self, bl, X, H, k): A = X.mH @ bl(H, k) @ X; return torch.linalg.eigh((A + A.mH) / 2)
 
-    def one(self, i, net):
+    def matrix(self, i, net):
         s = self.rows[i]; g = graph(s, self.net.map, NUMBER, self.dev); b = collate([g]); P = net(b).double(); H, S = b["H"], b["S"]; d = P - H; c = (d * S).sum() / (S * S).sum(); r = b["vec"].norm(dim=1)[b["eflat"]]; o = r < 1e-6; x = (d - c * S).abs()
-        out = dict(sid=s["name"], natoms=g["natoms"], H_MAE=1e3 * float(x.mean()), H_MAE_raw=1e3 * float(d.abs().mean()), H_MAE_on=1e3 * float(x[o].mean()), H_MAE_off=1e3 * float(x[~o].mean())); N = g["norb"]; tau = self.tau; kp, w = L.half_mesh(s["cell"], self.length); w = torch.as_tensor(w, device=self.dev); bl = L.Bloch(g["R"], g["eflat"], g["row"], g["col"], N)
+        return s, g, P, dict(sid=s["name"], natoms=g["natoms"], H_MAE=1e3 * float(x.mean()), H_MAE_raw=1e3 * float(d.abs().mean()), H_MAE_on=1e3 * float(x[o].mean()), H_MAE_off=1e3 * float(x[~o].mean()))
+
+    def one(self, i, net):
+        s, g, P, out = self.matrix(i, net); H, S = g["H"], g["S"]; N = g["norb"]; tau = self.tau; kp, w = L.half_mesh(s["cell"], self.length); w = torch.as_tensor(w, device=self.dev); bl = L.Bloch(g["R"], g["eflat"], g["row"], g["col"], N)
         X, e0, U0, e1, U1 = [], [], [], [], []; hit = self.ref.get(i)
         for q in range(len(kp)):
             k = kp[q:q + 1]
@@ -60,7 +63,7 @@ class Evaluator:
         out.update(E_W=1e3 * float((ww * D)[m].sum() / ww[m].sum()) if m.any() else float("nan"), E_occ=math.sqrt(occ / N), E_pop=float(torch.zeros(g["natoms"], dtype=torch.float64, device=self.dev).index_add(0, atom, SPIN * pop).abs().mean()), E_DOS=float((dos(E1) - dos(E0)).abs().sum() * .01)); return out
 
     @torch.no_grad()
-    def all(self, net): return [self.one(i, net) for i in range(len(self.rows))]
+    def all(self, net, stride=1): return [self.one(i, net) for i in range(0, len(self.rows), stride)]
 
 
 def summary(r): return {k: float(np.nanmean([x[k] for x in r])) for k in r[0] if k not in ("sid",)} | {k + "_med": float(np.nanmedian([x[k] for x in r])) for k in ("H_MAE", "E_W", "E_occ")}
@@ -68,6 +71,7 @@ def summary(r): return {k: float(np.nanmean([x[k] for x in r])) for k in r[0] if
 
 def main():
     a = parse(); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); krng = torch.Generator().manual_seed(a.seed + 1); dev = "cuda" if torch.cuda.is_available() else "cpu"; out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    if (out / "done").exists() and not a.eval_only: return print(out, "already finished")
     tr = load_pack(Path(a.pack) / "train.pt"); tr = tr[: a.n_train] if a.n_train else tr; ev = tr if a.eval_train else load_pack(Path(a.pack) / f"{a.eval_split}.pt"); om = {NUMBER[e]: l for s in tr + ev for e, l in s["ls"].items()}; rmax = max(float(np.linalg.norm(s["vec"], axis=1).max()) for s in tr + ev) + .3
     ck = torch.load(a.init, map_location="cpu", weights_only=False) if a.init else None; cfg = dict(orbital_map=om, r_max=rmax, mid=a.mid, blocks=a.blocks, prior=a.prior, lr_mode=a.lr_mode) if ck is None else ck["cfg"]; net = MetalDeepHE3(**cfg).to(dev)
     graphs = [] if a.eval_only else [graph(s, net.map, NUMBER) for s in tr]; bloch = [L.Bloch(g["R"], g["eflat"], g["row"], g["col"], g["norb"]) for g in graphs] if a.arm != "L0" else []  # built once, in host memory
@@ -75,18 +79,20 @@ def main():
     else: net.fit_normaliser([collate([g]) for g in graphs[:: max(1, len(tr) // 120)]])
     ema = copy.deepcopy(net).eval().requires_grad_(False); opt = torch.optim.AdamW(net.parameters(), lr=a.lr, betas=(.9, .99), weight_decay=0.0, amsgrad=True); E = Evaluator(ev, net, dev, a.tau); step, used, scale, marks = 0, 0.0, 1.0, 0
     if (out / "last.pt").exists(): s = torch.load(out / "last.pt", map_location=dev, weights_only=False); net.load_state_dict(s["net"]); ema.load_state_dict(s["ema"]); opt.load_state_dict(s["opt"]); step, used, scale, marks = s["step"], s["used"], s["scale"], s["marks"]; rng.bit_generator.state = s["rng"]; krng.set_state(s["krng"].cpu())
-    caches = [L.KCache(Path(a.cache) / s["name"]) for s in tr] if a.arm != "L0" else None; log = open(out / "log.jsonl", "a")
+    caches = [L.KCache(Path(a.cache) / s["name"]) for s in tr] if a.arm != "L0" else None
+    dense = [tuple(x.pin_memory() if dev == "cuda" else x for x in c.load(np.arange(c.nk), "cpu")) for c in caches] if a.arm.startswith("L4") else None  # full meshes are read from disk once and stay in host memory
+    log = open(out / "log.jsonl", "a")
     if step == 0: print("params", sum(p.numel() for p in net.parameters()), "train", len(tr), "eval", len(ev), "r_max %.2f" % rmax, "irreps", net.map.irreps, flush=True)
 
     def forward(ix):
         b = to(collate([graphs[i] for i in ix]), dev); P = net(b); aux = P.new_zeros(())
         if a.arm != "L0":
             for n, i in enumerate(ix):
-                lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = caches[i].load(np.arange(caches[i].nk), dev) if a.arm.startswith("L4") else None; aux = aux + L.aux_loss(a.arm, caches[i], bloch[i].to(dev), P[lo:hi] - b["H"][lo:hi].to(P), a.m, krng, full) / len(ix)
+                lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = tuple(x.to(dev, non_blocking=True) for x in dense[i]) if dense else None; aux = aux + L.aux_loss(a.arm, caches[i], bloch[i].to(dev), P[lo:hi] - b["H"][lo:hi].to(P), a.m, krng, full) / len(ix)
         return P, L.loss_h(P, b["H"], b["fptr"]), aux
 
-    def evaluate(tag):
-        t = time.time(); r = E.all(ema); s = summary(r) | dict(tag=tag, step=step, sec=used, eval_sec=time.time() - t, peak_gb=torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0.0, scale=scale, arm=a.arm, lam=a.lam, lr_mode=net.cfg["lr_mode"], prior=net.cfg["prior"], seed=a.seed)
+    def evaluate(tag):  # intermediate marks use every third structure, the final evaluation uses all
+        t = time.time(); r = E.all(ema, 1 if tag.startswith("final") else a.mark_stride); s = summary(r) | dict(tag=tag, step=step, sec=used, eval_sec=time.time() - t, peak_gb=torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0.0, scale=scale, arm=a.arm, lam=a.lam, lr_mode=net.cfg["lr_mode"], prior=net.cfg["prior"], seed=a.seed)
         (out / f"eval_{tag}.json").write_text(json.dumps(r)); log.write(json.dumps(s) + "\n"); log.flush(); print(tag, step, round(used), {k: round(s[k], 5) for k in ("H_MAE", "H_MAE_med", "H_MAE_on", "H_MAE_off", "E_W", "E_occ", "E_pop", "E_DOS", "eval_sec", "peak_gb")}, flush=True)
 
     def save(): torch.save(dict(cfg=net.cfg, net=net.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step, used=used, scale=scale, marks=marks, rng=rng.bit_generator.state, krng=krng.get_state(), args=vars(a)), out / "tmp.pt"); os.replace(out / "tmp.pt", out / "last.pt")

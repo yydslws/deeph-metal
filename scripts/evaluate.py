@@ -1,7 +1,8 @@
-"""evaluate.py PACK.pt OUT.npz-dir --ckpt runs/x/last.pt [runs/y/last.pt ...] [--transport] [--qm] [--length 28] [--shard i/n]
+"""evaluate.py PACK.pt OUT.npz-dir --ckpt runs/x/last.pt [runs/y/last.pt ...] [--no-bands] [--transport] [--qm] [--length 28] [--shard i/n]
 
 Per structure and model: matrix, band, occupation, population and DOS errors, the site potential V_i = Tr[H_ii S_ii] / Tr[S_ii^2]
-(profiles along z), and on request sigma(mu)/tau_0, the plasma tensor and chi_0(Q_M). The row "H0" is the uncorrected start H = H0.
+(profiles along z), and on request sigma(mu)/tau_0, the plasma tensor and chi_0(Q_M). --no-bands skips
+every diagonalisation (matrix errors and site potentials only). The row "H0" is the uncorrected start H = H0.
 """
 import argparse, json, math, sys, time
 from pathlib import Path
@@ -51,7 +52,7 @@ def nesting(g, s, H, tau, mesh=(12, 12, 6)):
 
 
 def main():
-    p = argparse.ArgumentParser(); a = p.add_argument; a("pack"); a("out"); a("--ckpt", nargs="+", default=[]); a("--names", nargs="+"); a("--transport", action="store_true"); a("--qm", action="store_true"); a("--length", type=float, default=28.0); a("--tau", type=float, default=0.05); a("--shard", default="0/1"); a("--match", default=""); a = p.parse_args()
+    p = argparse.ArgumentParser(); a = p.add_argument; a("pack"); a("out"); a("--ckpt", nargs="+", default=[]); a("--names", nargs="+"); a("--transport", action="store_true"); a("--qm", action="store_true"); a("--no-bands", action="store_true"); a("--length", type=float, default=28.0); a("--tau", type=float, default=0.05); a("--shard", default="0/1"); a("--match", default=""); a = p.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"; i, n = map(int, a.shard.split("/")); rows = [s for s in load_pack(a.pack) if a.match in s["name"]][i::n]; nets = {}; out = Path(a.out); out.mkdir(parents=True, exist_ok=True); grid = np.linspace(-.3, .3, 61)
     for q, c in enumerate(a.ckpt): d = torch.load(c, map_location="cpu", weights_only=False); m = MetalDeepHE3(**d["cfg"]); m.load_state_dict(d["ema"]); nets[a.names[q] if a.names else Path(c).parent.name] = m.to(dev).eval()
     zero = type("Zero", (), dict(__call__=lambda self, b: b["H0"], map=Blocks({NUMBER[e]: l for s in rows for e, l in s["ls"].items()})))(); models = {"H0": zero, **nets}
@@ -65,10 +66,10 @@ def main():
             if a.transport and "drude" not in r["ref"]: D, b = transport(g0, s, g0["H"], a.length, a.tau, grid); r["ref"].update(drude=D.tolist())
             if a.qm and "chi0" not in r["ref"]: r["ref"]["chi0"] = nesting(g0, s, g0["H"], a.tau)
             for k in todo:
-                ev[k].ref = shared; r[k] = ev[k].one(j, models[k]); g = graph(s, models[k].map, NUMBER, dev); P = models[k](collate([g])).double(); r[k]["V"] = site_potential(g, P).tolist()
+                ev[k].ref = shared; _, g, P, m = ev[k].matrix(j, models[k]); r[k] = m if a.no_bands else ev[k].one(j, models[k]); r[k]["V"] = site_potential(g, P).tolist()
                 if a.transport: r[k]["drude"] = transport(g, s, P, a.length, a.tau, grid)[0].tolist()
                 if a.qm: r[k]["chi0"] = nesting(g, s, P, a.tau)
-        f.write_text(json.dumps(r)); print(s["name"], {k: (round(r[k]["H_MAE"], 3), round(r[k]["E_W"], 2), round(r[k]["E_occ"], 5)) for k in models}, round(time.time() - t), "s", flush=True)
+        f.write_text(json.dumps(r)); print(s["name"], {k: [round(r[k][m], 5) for m in ("H_MAE", "E_W", "E_occ") if m in r[k]] for k in models}, round(time.time() - t), "s", flush=True)
 
 
 if __name__ == "__main__": main()

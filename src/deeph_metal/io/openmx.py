@@ -130,18 +130,20 @@ def read_dir(d, matrices=("S", "H0", "H")) -> dict:
     return finish(out)
 
 
-def pack(root, split: str, out) -> dict:
-    """dft/<sid>/ of one split -> a single pickled list of compact records (FP32; of each Hermitian pair of blocks one is stored). Failed or unconverged structures are listed, not hidden.
+def record(root, r) -> dict | None:
+    """Compact record of one finished structure (FP32; of each Hermitian pair of blocks one is stored), None if it failed or did not converge.
     status/<sid>: sid, four return codes, H0 and SCF seconds, SCF steps, host, last NormRD. OpenMX stops on the energy criterion (1e-7 Ha)."""
+    sid = r["sid"]; f = Path(root) / "status" / sid; st = f.read_text().split() if f.exists() else []
+    if not (len(st) > 12 and st[1:5] == ["0"] * 4 and int(st[7]) < 200 and float(st[12]) < 1e-4 and all((Path(root) / "dft" / sid / x).exists() for x in FILES.values())): return None
+    s = read_dir(Path(root) / "dft" / sid); half = np.repeat(np.arange(len(s["rev"])) <= s["rev"], np.diff(s["ptr"]))
+    s.update({m: s[m][half].astype(np.float32) for m in ("S", "H0", "H")}, pairs=s["pairs"].astype(np.int32), rev=s["rev"].astype(np.int32), group=r["group"]); s.pop("ptr"); s.pop("vec"); return s
+
+
+def pack(root, split: str, out) -> dict:
+    """All records of one split in a single file. Failed structures are listed, not hidden."""
     import torch
-    root, rec, miss = Path(root), [], []
-    for r in json.loads((root / "structures.json").read_text()):
-        if r["split"] != split: continue
-        sid = r["sid"]; st = (root / "status" / sid).read_text().split() if (root / "status" / sid).exists() else []; ok = len(st) > 12 and st[1:5] == ["0"] * 4 and int(st[7]) < 200 and float(st[12]) < 1e-4 and all((root / "dft" / sid / f).exists() for f in FILES.values())
-        if not ok: miss.append(sid); continue
-        s = read_dir(root / "dft" / sid); half = np.repeat(np.arange(len(s["rev"])) <= s["rev"], np.diff(s["ptr"]))
-        s.update({m: s[m][half].astype(np.float32) for m in ("S", "H0", "H")}, pairs=s["pairs"].astype(np.int32), rev=s["rev"].astype(np.int32), group=r["group"]); s.pop("ptr"); s.pop("vec"); rec.append(s)
-    Path(out).parent.mkdir(parents=True, exist_ok=True); torch.save(rec, out); return dict(split=split, n=len(rec), missing=miss)
+    rows = [r for r in json.loads((Path(root) / "structures.json").read_text()) if r["split"] == split]; rec = [record(root, r) for r in rows]
+    Path(out).parent.mkdir(parents=True, exist_ok=True); torch.save([x for x in rec if x], out); return dict(split=split, n=sum(x is not None for x in rec), missing=[r["sid"] for r, x in zip(rows, rec) if x is None])
 
 
 def load_pack(p) -> list[dict]:

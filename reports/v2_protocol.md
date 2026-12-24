@@ -4,7 +4,7 @@
 
 | 组 | 数据 | 比较 | 种子 |
 |---|---|---|---|
-| 损失组 | B（CsV₃Sb₅） | L0、L1、L2、L3、L3gg；L4occ、L4resp 作参考标尺 | 先 1 个；L0、L3gg 和最强的已有方法补到 3 个 |
+| 损失组 | C（第一波）、B（第二波） | L0、L1、L2、L3、L3gg；L4occ、L4resp 作参考标尺 | 先 1 个；L0、L3gg 和最强的已有方法补到 3 个 |
 | 架构组 | A（短周期训练，长周期测试） | A0–A3，各跑 blocks=2 与 3，损失都用 L3gg | A0、A2、A3 补到 3 个 |
 | 初猜 | C（五元素合金） | L3gg 的 h0 对 spline2c；另加 L0 的 h0 | 1 个 |
 
@@ -13,3 +13,26 @@
 - **统计：** 按母结构配对自举，报告差值和 95% 区间。没有放行门槛。
 - **架构组主指标：** `test` 长柱上每个原子的位势 V_i = Tr[H_ii S_ii] / Tr[S_ii²]。逐结构去掉平均误差后，分别统计界面/掺杂面 7 Å 以内和以外的均方根误差；Al/Cu 与 Nb/Mo 另报两侧体相的台阶误差。
 - **行 "H0"：** 不加任何修正、直接用 H⁰，作为所有表的最低基准。
+
+## Colab 运行（2026-12-24 22:00 补充，训练开始前写定）
+训练改在 Colab A100 上跑，两波投喂。
+
+**第一波（A、C 算完后）：** 单种子、λ=1、每个 2400 秒，清单在 `scripts/colab_a100/wave1.txt`。
+- C：L0、L1、L2、L3gg，都用 lindhard 屏蔽头，只换损失。
+- A：A0（blocks=2）、A0（blocks=3）、A1、A3，都用 L3gg；A1、A3 用 blocks=3，与 A0（blocks=3）只差屏蔽头。
+- 训练结束后自动算 A 测试集的位势剖面，不做对角化。**这会提前看到 A 的测试集。** 它只用来判断图 3 的信号够不够，不用来选超参；第二波的选择仍只看 `val`。
+
+**第二波（B 算完、第一波无异常后）：** B 全组（含 L4occ、L4resp），核心方案补到 3 个种子。λ 扫描放在这一波。
+
+**时间与用量（粗估）：** 第一波训练 8 × 2400 s = 5.3 小时，加上建缓存、评估约 7 小时。
+
+**存储：** 数据包和 k 缓存（A、C 各约 20–30 GB，B 约 20 GB）放实例本地盘 `/content`；检查点、日志、评估表写到 Drive。L4 的全网格特征向量训练前一次读入内存。
+
+**环境：** 实例上单独装 torch 2.4.1 + e3nn 0.5.1，与 sczd 一致。e3nn 0.5.1 在 PyTorch 2.16 下无法导入。
+
+```
+from google.colab import drive; drive.mount('/content/drive')
+!mkdir -p /content/deeph && cd /content/deeph && apt-get -qq install -y zstd && zstd -dc /content/drive/MyDrive/deeph_wave1.tar.zst | tar -xf -
+!cd /content/deeph && bash code/scripts/colab_a100/run.sh wave1.txt
+```
+断连后重新执行同样三行：已完成的跳过，中断的从 `last.pt` 续训，最多损失 10 分钟。
