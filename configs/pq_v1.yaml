@@ -1,0 +1,40 @@
+# T55-T68 protocol, frozen 2026-12-24 before any intervention result. Public models and self-computed data only.
+version: pq_v1
+snapshot: d0cafc1ea0dce2417eb08d744386130149780618
+allowed_tasks: [T55, T56, T57, T58, T59, T60, T61, T62, T63, T64, T65, T66, T67, T68]
+hosts: {cpu: w003, gpu: sczd420 (one RTX 4090 per job), not_used: [papp, colab]}
+data_roots:
+  umm: [umm-metal-20261224, umm-replicate-20261224]
+  metals: metal-train-20261224/cache/{Al,Nb}_full.npz
+  new_metals: cuv-20261224
+forbidden: [locked_test, "test split of Al/Nb before T52", "test split of Cu/V before T67"]
+intervention:
+  main: {tau_eV: 0.05, window_eV: 0.25, mesh_scale: 1.0}
+  P: "|eps_ref - mu_ref| <= window, exact multiplets (gap <= 1e-6 eV) taken whole; fixed for every repair"
+  gauge: "one shift c over the whole mesh, weighted trace of the residual / n_orb"
+  combos: all 8 kept subsets of PP, PQ (with QP), QQ
+  dose: [0.25, 0.5, 0.75]
+  equal_norm: "smallest non-zero block norm of the structure, removed along each true block"
+  random_repair: {seeds: 32, budget: "squared norm of the true PQ block", pool: "Hermitian element groups of the whole true residual"}
+  injection: {norm_meV_per_orbital: 10, seeds: 4}
+  pq_bins_eV: [0, 0.1, 0.5, 2, inf]
+  sensitivity: {window_eV: [0.1, 0.5], tau_eV: [0.025, 0.1], mesh_scale: [1.5], random_seeds: 8}
+  sample: {Al: "8 dev parents x 4", Nb: "8 dev parents x 4", umm: "all non-pilot structures; no subsample"}
+  noise_floor_E_occ: 1.0e-7
+statistics: {unit: "parent (configurations averaged first)", bootstrap: 10000, seed: 20261224, ci: 0.95}
+T59_gate:            # all must hold to train WX
+  - "PQ repair minus random repair of equal norm, in E_occ: 95% lower bound > 0 in Al and in Nb"
+  - "mean relative E_occ reduction by PQ repair over Al and Nb (equal weight) >= 10%"
+  - "sign of the excess unchanged at window 0.1 and 0.5 eV in both metals"
+  - "direct gain and mean marginal (Shapley) contribution of PQ have the same sign in both metals"
+T61:
+  arms: {W0: [1, 1, 0.1], W1: [1, 1, 1], WP: [5, 1, 1], WX: [1, 5, 1]}   # PP, PQ, QQ with the 0.25 eV two-sided window
+  lambdas: [0.1, 1.0]
+  settings: identical to reports/prop_v1/protocol_t50.md
+  RX_gate: "WX better than min(W1, WP) by >= 5% in the domain-averaged E_occ, same direction in both metals, guards hold"
+T62:
+  accuracy: "E_occ >= 10% below the strongest eligible control, both metals in the same direction"
+  efficiency: "E_occ within 3% of M3 and >= 20% less time to target including the reference cache"
+  guards: {E_W_mean: "max(1 meV, 5%)", E_W_p95: "max(2 meV, 10%)", E_pop_E_sub_E_DOS: "no >10% degradation in most seeds"}
+  seeds: [0, 1, 2]    # seeds 1 and 2 use independently trained H baselines
+budget_gpu_h: {A: 6, B: 18, C: 24, D: 36, E: 24, F: 12, total: 120}
