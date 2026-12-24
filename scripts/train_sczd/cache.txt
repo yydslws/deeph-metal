@@ -1,0 +1,3 @@
+# k caches on sczd, one task per set
+A cache
+C cache
