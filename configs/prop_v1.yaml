@@ -1,0 +1,43 @@
+# T39-T54 protocol (2026-12-24). Public models and public/self-computed data only.
+version: prop_v1
+base_commit: c7b315519fd131b4c3fcb5f25d294e7a1f7b8f65
+allowed_tasks: [T39, T40, T41, T42, T43, T44, T45, T46, T47, T48, T49, T50, T51, T52, T53, T54]
+user_overrides:            # user instructions in chat take precedence over the task list
+  - "no group-internal models (prefix/lbase/d128); public models only"
+  - "w003 = CPU jobs, sczd = GPU jobs, papp not used"
+hosts: {cpu: w003, gpu: sczd420}
+line_A:
+  main_model: DeepH-UMM.D20k-OpenMX.P48M-Eagle, prediction on the structure as given (A)
+  aux_model: same model on the inverted structure, mapped back by orbital parity (B)
+  domains:
+    gen:    umm-metal-20261224 (generated structures)
+    real:   umm-replicate-20261224 role main (ICSD-tagged JARVIS metals)
+    chiral: umm-replicate-20261224 role fair (no improper symmetry)
+  role: diagnostic only. All three sets were already used to form hypotheses. Former pilots are regression samples, not statistics.
+  known_blind_spot: for crystals with inversion symmetry A and B have identical spectra, so direct E_W and E_DOS differences vanish by symmetry. Those columns are reported per symmetry class.
+  tau_eV: 0.05
+  window_eV: 0.25
+  band_threshold_meV: 10
+  dos: {half_range_eV: 0.5, step_eV: 0.002, sigma_eV: 0.05}
+  cluster_gap_eV: 0.005
+  kmesh: "as in the earlier runs: n_orb<=40:8, <=120:6, <=350:4, <=750:3 (cubed); k and -k merged"
+  scores: [C1, C2, C3, U_resp, U_resp_a, U_nodmu]
+  direct_controls: [dE_W, dE_occ, dE_sub, dE_pop, dE_DOS]
+  statistics: {rank: spearman, bootstrap: 2000, seed: 20261224, multiplicity: holm, risk_coverage: mean property error of the kept half over the domain mean}
+line_B:
+  primary_endpoint: E_occ, equal weight per domain
+  guard: E_W
+  backbone: DeepH-E3 (MIT, 036bf95b)
+  data: own OpenMX 3.9 PBE, same basis and settings as line A; parent = one strain state; split by parent
+  gates:
+    T46: {roundtrip_fp64: 1.0e-8, equivariance_fp32: 1.0e-4}
+    T47: {one_structure_mae_meV: 1, eight_structure_median_meV: 3}
+    T48: {median_E_W_meV: 20, median_first_order_rel_err: 0.20}
+    T49: {grad_fp64_rel: 1.0e-5}
+  arms: {M0: H only, M1: H+band, M2: H+PP/QQ/PQ blocks (NextHAM style port), M3: H+exact occupation, M4: H+response, M5: H+response without shared dmu}
+  lambdas: [0.1, 1.0]
+  accuracy_rule: "E_occ at least 10% below the best eligible of M1-M3 at equal total time; E_W mean no worse than max(1 meV, 5%), P95 no worse than max(2 meV, 10%)"
+  efficiency_rule: "E_occ within 3% of M3, same guards, and >=20% less total time or >=25% less peak memory"
+  seeds_T52: 3
+budget_gpu_h: {T45: 2, T46: 2, T47: 6, T48: 18, T49: 2, T50: 18, T51: 4, T52: 44, T53: 12, total: 120}
+test_locked: true
