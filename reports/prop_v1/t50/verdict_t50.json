@@ -1,0 +1,13 @@
+{
+ "strongest": "M3",
+ "per_domain": {
+  "Al": "M3",
+  "Nb": "M3"
+ },
+ "saving": {
+  "Al": 0.3106582729047054,
+  "Nb": 0.4880616470954864
+ },
+ "accuracy": false,
+ "efficiency": true
+}
