@@ -15,7 +15,7 @@ ROOT=${PBS_O_WORKDIR:?}; cd "$ROOT" || exit 1; . ./opts.sh; mkdir -p dft status
 awk -v i="${PBS_ARRAY_INDEX:-0}" -v n="${NJ:-1}" -v f="${FROM:-1}" 'NR>=f && (NR-1)%n==i' list.txt | while read -r s; do
   [ -s "dft/$s/hamiltonian.h5" ] && [ -s "dft/$s/hamiltonian_0.h5" ] && continue
   D=$ROOT/scf/$s; t0=$(date +%s); rm -rf "${D:?}/h0"; mkdir -p "$D/h0"; cp "$D/h0.dat" "$D/h0/openmx.dat"; cp "$D/scf.dat" "$D/openmx.dat"
-  NT=1; [ "$(awk '/^Atoms.Number/{print $2}' "$D/scf.dat")" -ge "${HYBRID:-100}" ] && NT=3; export OMP_NUM_THREADS=$NT; RUN="mpirun -np $((24/NT)) $OMX openmx.dat -nt $NT"  # 93 GB nodes
+  NT=1; [ "$(awk '/^Atoms.Number/{print $2}' "$D/scf.dat")" -ge "${HYBRID:-100}" ] && NT=3; export OMP_NUM_THREADS=$NT; RUN="mpirun -np $((24/NT)) $OMX openmx.dat -nt $NT"  # 93 GB nodes; threads speed up nothing in the band solver, set HYBRID=1000 when 24 processes fit
   cd "$D/h0"; timeout 3600 $RUN > run.log 2>&1 < /dev/null; r0=$?; t1=$(date +%s)
   cd "$D"; timeout "${TMAX:-21600}" $RUN > run.log 2>&1 < /dev/null; r1=$?; t2=$(date +%s)
   convert "$D/h0" "$D/h0/out" < /dev/null; c0=$?; convert "$D" "$ROOT/dft/$s" < /dev/null; c1=$?
