@@ -1,4 +1,4 @@
-"""Public structures for the three datasets. Usage: gen_structures.py {pilot|A|B|C} OUTDIR [jarvis_dft_3d.json]
+"""Public structures for the three datasets. Usage: gen_structures.py {pilot|A|B|C} OUTDIR [alexandria.json]
 
 Every row: sid, parent (unit of splitting), group (stratum), split, el, cell, frac. Snapshots of a parent differ only by random
 displacements, so a split by parent never puts two snapshots of one strained cell on different sides.
@@ -41,7 +41,7 @@ def row(sid, parent, group, split, a, **k):
 def assign(rows, frac_val, frac_test, seed):
     """Stratified split over parents; deterministic."""
     by = {}
-    for x in rows: by.setdefault(x["group"], {}).setdefault(x["parent"], []).append(x)
+    for x in rows: by.setdefault(x["group"], {}).setdefault(x.get("unit", x["parent"]), []).append(x)
     for g, ps in sorted(by.items()):
         names = sorted(ps); o = rng_of(seed, g).permutation(len(names)); nt, nv = (int(round(f * len(names))) for f in (frac_test, frac_val))
         for k, i in enumerate(o):
@@ -104,21 +104,21 @@ def dataset_b():
     return assign(out, 0.15, 0.20, "B-split-1")
 
 
-def dataset_c(jarvis, nmax=24, ehull=0.10, nparent=120):
-    """JARVIS-DFT intermetallics inside Al-Cu-Ti-V-Nb. Groups for splitting = (reduced formula, space group)."""
-    from ase.formula import Formula
-    seen, cand = set(), []
-    for d in jarvis:
-        at = d["atoms"]; el = [e.strip() for e in at["elements"]]; eh = d.get("ehull", 9)
-        if not set(el) <= set(C5) or len(el) > nmax or not isinstance(eh, (int, float)) or eh > ehull: continue
-        x = np.array(at["coords"], float); a = Atoms(el, cell=at["lattice_mat"], pbc=True, **({"positions": x} if at.get("cartesian") in (True, "True") else {"scaled_positions": x}))
-        key = (Formula("".join(sorted(el))).reduce()[0].format("metal"), str(d.get("spg_number", d.get("spg"))), len(el))
-        if key not in seen: seen.add(key); cand.append((len(set(el)) == 1, eh, len(el), d["jid"], key, a))
-    cand.sort(key=lambda t: t[:4]); out = []
-    for _, eh, _, jid, key, a in cand[:nparent]:
-        r = rng_of("C", jid); rep = tuple(max(1, int(np.ceil(3.6 / h))) for h in 1 / np.linalg.norm(np.linalg.inv(a.cell[:]).T, axis=1)); a = a.repeat(rep) if len(a) * np.prod(rep) <= nmax else a
-        for k in range(6): out.append(row(f"C_{jid}_{k}", f"C_{key[0]}_{key[1]}", "alloy", "train", rattle(strain(a.copy(), r, 0.03, 0.012), r, r.uniform(0.01, 0.08)), jid=jid, formula=key[0], spacegroup=key[1], ehull=eh))
-    print(len(cand), "candidates"); return assign(out, 0.12, 0.18, "C-split-1")
+def dataset_c(entries, nmax=24, nparent=120, height=4.5):
+    """Alexandria PBE entries (CC-BY 4.0) in Al-Cu-Ti-V-Nb within 0.1 eV/atom of the hull, non-magnetic, unique (formula, space group).
+    Chemical systems take turns, lowest hull distance first, so no system dominates. The split unit is the reduced formula, which is stricter than (formula, space group)."""
+    seen, by = set(), {}
+    for d in sorted(entries, key=lambda d: (d["attributes"]["_alexandria_hull_distance"], d["id"])):
+        t = d["attributes"]; key = (t["chemical_formula_reduced"], t["_alexandria_space_group"])
+        if key in seen or abs(t.get("_alexandria_magnetization") or 0) / t["nsites"] > 0.05 or t["nsites"] > 16: continue
+        a = Atoms(t["species_at_sites"], positions=t["cartesian_site_positions"], cell=t["lattice_vectors"], pbc=True); h = 1 / np.linalg.norm(np.linalg.inv(a.cell[:]).T, axis=1); rep = np.ceil(height / h - 1e-6).astype(int)
+        while len(a) * rep.prod() > nmax and rep.max() > 1: rep[np.argmax(rep * h * (rep > 1))] -= 1
+        seen.add(key); by.setdefault("-".join(sorted(set(t["elements"]))), []).append((key, d["id"], t["_alexandria_hull_distance"], a.repeat(tuple(int(x) for x in rep))))
+    pick = [q[i] for i in range(max(map(len, by.values()))) for _, q in sorted(by.items()) if i < len(q)][:nparent]; out = []
+    for key, jid, eh, a in pick:
+        r = rng_of("C", jid)
+        for k in range(6): out.append(row(f"C_{jid}_{k}", f"C_{jid}", "alloy", "train", rattle(strain(a.copy(), r, 0.03, 0.012), r, r.uniform(0.01, 0.08)), unit=key[0], source=jid, formula=key[0], spacegroup=key[1], ehull=eh))
+    print(sum(map(len, by.values())), "candidates in", len(by), "systems"); return assign(out, 0.12, 0.18, "C-split-1")
 
 
 def pilot():

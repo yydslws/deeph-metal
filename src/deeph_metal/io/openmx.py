@@ -5,6 +5,7 @@ chunk_shapes, chunk_boundaries, entries. Orbitals follow the DeepH-v1 order (m =
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -50,12 +51,11 @@ scf.criterion             {crit}
 scf.partialCoreCorrection ON
 scf.SpinPolarization      Off
 scf.SpinOrbit.Coupling    Off
-scf.Mixing.Type           RMM-DIISK
+scf.Mixing.Type           {mixer}
 scf.Init.Mixing.Weight    {mix}
 scf.Min.Mixing.Weight     0.001
 scf.Max.Mixing.Weight     {maxmix}
-scf.Kerker.factor         {kerker}
-scf.Mixing.History        30
+{kerker}scf.Mixing.History        30
 scf.Mixing.StartPulay     {pulay}
 scf.Mixing.EveryPulay     1
 1DFFT.NumGridK            900
@@ -78,16 +78,15 @@ def cutoff(el: str) -> float:
 
 
 def kgrid(cell, density: float = 80.0) -> list[int]:
-    """Odd (Gamma-centred) mesh with n_i >= density / |a_i| in Angstrom."""
-    k = [max(1, int(np.ceil(density * x))) for x in np.linalg.norm(np.linalg.inv(cell).T, axis=1)]
-    return [x + (x % 2 == 0) for x in k]
+    """n_i >= density * |b_i| / 2 pi, i.e. an equivalent supercell edge of at least `density` Angstrom."""
+    return [max(1, int(np.ceil(density * x - 1e-6))) for x in np.linalg.norm(np.linalg.inv(cell).T, axis=1)]
 
 
-def write_input(path, el, cell, frac, data_path, *, maxiter=200, criterion=1e-7, density=80.0, k=None, mix=0.05, maxmix=0.3, kerker=1.0, pulay=6, restart="off"):
+def write_input(path, el, cell, frac, data_path, *, maxiter=200, criterion=1e-7, density=80.0, k=None, mix=0.05, maxmix=0.3, kerker=None, pulay=6, mixer="RMM-DIISK", restart="off"):
     kinds = sorted(set(el)); k = k or kgrid(cell, density)
     f = lambda v: " ".join(f"{x:.16f}" for x in v)
     Path(path).write_text(TEMPLATE.format(
-        data=data_path, ns=len(kinds), n=len(el), maxiter=maxiter, crit=criterion, k=" ".join(map(str, k)), mix=mix, maxmix=maxmix, kerker=kerker, pulay=pulay, restart=restart,
+        data=data_path, ns=len(kinds), n=len(el), maxiter=maxiter, crit=criterion, k=" ".join(map(str, k)), mix=mix, maxmix=maxmix, mixer=mixer, kerker="" if kerker is None else f"scf.Kerker.factor         {kerker}\n", pulay=pulay, restart=restart,
         species="\n".join(f" {e} {SPECIES[e][0]} {SPECIES[e][1]}" for e in kinds), cell="\n".join("  " + f(v) for v in np.asarray(cell)),
         atoms="\n".join(f" {i + 1} {e} {f(r)} {SPECIES[e][2] / 2} {SPECIES[e][2] / 2}" for i, (e, r) in enumerate(zip(el, frac)))))
 
@@ -130,3 +129,26 @@ def read_dir(d, matrices=("S", "H0", "H")) -> dict:
     if "fermi_energy_eV" in info: out["mu_dft"] = float(info["fermi_energy_eV"])
     out["nelect"] = float(sum(SPECIES[e][2] for e in el))
     return finish(out)
+
+
+class Locked(PermissionError):
+    pass
+
+
+def split_ids(root, split: str, unlock: bool = False) -> list[str]:
+    """Structure ids of one split; checks split.sha256 and refuses the locked test set unless it is explicitly unlocked."""
+    if split == "locked_test" and not unlock: raise Locked("locked_test stays closed until Phase 5 is frozen")
+    root = Path(root); t = (root / "split.json").read_text(); assert hashlib.sha256(t.encode()).hexdigest() == (root / "split.sha256").read_text().split()[0], "split.json changed after freezing"
+    d = json.loads(t); ids = d["split"][split]; assert all(d["parents"][p] == s for s, v in d["split"].items() for p in {x.rsplit("_", 1)[0] for x in v} if p in d["parents"]); return ids
+
+
+def pack(root, split: str, out, unlock: bool = False) -> dict:
+    """dft/<sid>/ of one split -> a single pickled list of compact records (FP32 matrices). Failed or unconverged structures are listed, not hidden.
+    status/<sid>: sid, four return codes, H0 and SCF seconds, SCF steps, host, last NormRD. OpenMX stops on the energy criterion (1e-7 Ha)."""
+    import torch
+    root, rec, miss = Path(root), [], []
+    for sid in split_ids(root, split, unlock):
+        st = (root / "status" / sid).read_text().split() if (root / "status" / sid).exists() else []; ok = len(st) > 12 and st[1:5] == ["0"] * 4 and int(st[7]) < 200 and float(st[12]) < 1e-4 and all((root / "dft" / sid / f).exists() for f in FILES.values())
+        if not ok: miss.append(sid); continue
+        s = read_dir(root / "dft" / sid); s["pairs"] = s["pairs"].astype(np.int32); s["rev"] = s["rev"].astype(np.int32); s.update({m: s[m].astype(np.float32) for m in ("S", "H0", "H")}); s.pop("ptr"); rec.append(s)
+    Path(out).parent.mkdir(parents=True, exist_ok=True); torch.save(rec, out); return dict(split=split, n=len(rec), missing=miss)

@@ -70,24 +70,23 @@ def _groups(ptype, ptr):
     return out
 
 
-def graph(s: dict, blk: Blocks, numbers: dict[str, int], dtype=torch.float32) -> dict:
-    """Structure dict from io.openmx.read_dir -> tensors. Matrices stay FP64."""
-    D = torch.float64; t = lambda x, d=D: torch.as_tensor(np.ascontiguousarray(x), dtype=d); L = torch.long
-    ap = s["pairs"]; z = np.array([blk.zs.index(numbers[e]) for e in s["el"]]); no = np.array(blk.no)[z]; i, j = ap[:, 3], ap[:, 4]; ptr = s["ptr"]; oo = np.concatenate([[0], np.cumsum(no)])
-    cnt = no[i] * no[j]; e = np.repeat(np.arange(len(ap)), cnt); k = np.arange(ptr[-1]) - ptr[e]; mu, nu = k // no[j][e], k % no[j][e]
-    shell = [np.repeat(np.arange(len(l)), 2 * np.array(l) + 1) for l in blk.ls]; ell = [np.array(l)[sh] for l, sh in zip(blk.ls, shell)]; pad = max(blk.no); ellt = np.stack([np.pad(x, (0, pad - len(x))) for x in ell])
-    g = dict(name=s["name"], natoms=len(z), x=t(z, L), cell=t(s["cell"]), pos=t(s["pos"]), vec=t(s["vec"]), R=t(ap[:, :3]), edge_index=t(ap[:, 3:].T, L), ptype=t(z[i] * blk.nz + z[j], L), ptr=t(ptr, L),
-             eflat=t(e, L), tperm=t(ptr[s["rev"][e]] + nu * no[i][e] + mu, L), row=t(oo[i][e] + mu, L), col=t(oo[j][e] + nu, L), lrow=t(ellt[z[i][e], mu], L), lcol=t(ellt[z[j][e], nu], L), norb=int(oo[-1]), nelect=s.get("nelect"))
-    g.update({m: t(s[m]) for m in ("S", "H0", "H") if m in s}); g["fdtype"] = dtype
-    return g
+def graph(s: dict, blk: Blocks, numbers: dict[str, int], dev="cpu") -> dict:
+    """Structure dict (io.openmx.read_dir or a packed record) -> tensors. Index arrays are derived on `dev`, only compact arrays are stored."""
+    D, I = torch.float64, torch.long; t = lambda x, d=D: torch.as_tensor(np.ascontiguousarray(x)).to(dev, d); ap = t(s["pairs"], I); z = t([blk.zs.index(numbers[e]) for e in s["el"]], I); no = t(blk.no, I)[z]
+    i, j = ap[:, 3], ap[:, 4]; cnt = no[i] * no[j]; z0 = cnt.new_zeros(1); ptr = torch.cat([z0, cnt.cumsum(0)]); oo = torch.cat([z0, no.cumsum(0)]); n = int(ptr[-1]); e = torch.repeat_interleave(torch.arange(len(ap), device=dev), cnt, output_size=n); k = torch.arange(n, device=dev) - ptr[e]; nb = no[j][e]; mu, nu = k // nb, k % nb
+    ell = torch.zeros(blk.nz, max(blk.no), dtype=I, device=dev)
+    for q, ls in enumerate(blk.ls): ell[q, :blk.no[q]] = torch.repeat_interleave(torch.tensor(ls, device=dev), torch.tensor([2 * l + 1 for l in ls], device=dev))
+    g = dict(name=s["name"], natoms=len(z), x=z, cell=t(s["cell"]), pos=t(s["pos"]), vec=t(s["vec"]), R=ap[:, :3].to(D), edge_index=ap[:, 3:].T.contiguous(), ptype=z[i] * blk.nz + z[j], ptr=ptr, eflat=e, tperm=ptr[t(s["rev"], I)[e]] + nu * no[i][e] + mu,
+             row=oo[i][e] + mu, col=oo[j][e] + nu, lrow=ell[z[i][e], mu], lcol=ell[z[j][e], nu], norb=int(oo[-1]), nelect=s.get("nelect"))
+    g.update({m: t(s[m]) for m in ("S", "H0", "H") if m in s}); return g
 
 
 def collate(gs: list[dict]) -> dict:
     """Disjoint union. Per-structure offsets: aptr (atoms), eptr (edges), fptr (flat entries)."""
     A = np.cumsum([0] + [g["natoms"] for g in gs]).tolist(); E = np.cumsum([0] + [len(g["vec"]) for g in gs]).tolist(); F = np.cumsum([0] + [len(g["eflat"]) for g in gs]).tolist(); c = lambda k, off=None: torch.cat([g[k] + (off[n] if off else 0) for n, g in enumerate(gs)])
     b = dict(natoms=A[-1], aptr=A, eptr=E, fptr=F, nflat=F[-1], x=c("x"), pos=c("pos"), vec=c("vec"), ptype=c("ptype"), eflat=c("eflat", E), tperm=c("tperm", F), lrow=c("lrow"), lcol=c("lcol"), cell=torch.stack([g["cell"] for g in gs]),
-             edge_index=torch.cat([g["edge_index"] + A[n] for n, g in enumerate(gs)], 1), batch=torch.cat([torch.full((g["natoms"],), n, dtype=torch.long) for n, g in enumerate(gs)]), names=[g["name"] for g in gs])
-    ptr = torch.cat([g["ptr"][:-1] + F[n] for n, g in enumerate(gs)] + [torch.tensor([F[-1]])]); b["groups"] = _groups(b["ptype"], ptr)
+             edge_index=torch.cat([g["edge_index"] + A[n] for n, g in enumerate(gs)], 1), batch=torch.cat([torch.full((g["natoms"],), n, dtype=torch.long, device=g["x"].device) for n, g in enumerate(gs)]), names=[g["name"] for g in gs])
+    ptr = torch.cat([g["ptr"][:-1] + F[n] for n, g in enumerate(gs)] + [gs[0]["ptr"].new_tensor([F[-1]])]); b["groups"] = _groups(b["ptype"], ptr)
     for m in ("S", "H0", "H"):
         if all(m in g for g in gs): b[m] = c(m)
     return b

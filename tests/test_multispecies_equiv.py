@@ -1,4 +1,5 @@
 """Symmetry gates of the multi-species model with every screening mode. Synthetic matrices; DFT checks need V2_PILOT."""
+import functools
 import os
 from pathlib import Path
 
@@ -48,6 +49,10 @@ CASES = dict(AlCu=ALCU, CsVSb=CVS); ROT = [Rotation.random(random_state=i).as_ma
 rel = lambda a, b: float(np.linalg.norm(np.asarray(a, float) - np.asarray(b, float)) / np.linalg.norm(np.asarray(b, float)))
 
 
+@functools.lru_cache(maxsize=None)
+def cached(name, mode, dtype): return build(CASES[name], mode)
+
+
 def build(s, mode="lindhard", prior="h0", seed=0, **k):
     from deeph_metal.equiv.model import MetalDeepHE3
     torch.manual_seed(seed); om = {NUMBER[e]: l for e, l in s["ls"].items()}; net = MetalDeepHE3(om, 7.5, mid=MID, blocks=k.pop("blocks", 2), num_basis=16, n_scalar=8, prior=prior, lr_mode=mode, **k)
@@ -78,7 +83,7 @@ def test_o3_covariance(name, op, dtype):
     """The full model under proper rotations, inversion, mirror and improper rotations, for all four screening modes."""
     s = CASES[name]; t = rotate(s, OPS[op]); D = {e: orbital_rotation(l, OPS[op]).numpy() for e, l in s["ls"].items()}
     for mode in MODES:
-        net = build(s, mode); f = lambda q: net(collate([graph(q, net.map, NUMBER)])).detach().numpy(); P, Q = f(s), f(t)
+        net = cached(name, mode, dtype); f = lambda q: net(collate([graph(q, net.map, NUMBER)])).detach().numpy(); P, Q = f(s), f(t)
         assert np.linalg.norm(P - s["H0"]) / np.linalg.norm(s["H0"]) > 1e-3; hd, net.head = net.head, None; assert mode == "none" or rel(P, f(s)) > 1e-3; net.head = hd; e = rel(Q - t["H0"], rot_flat(s, P - s["H0"], D)); full = rel(Q, rot_flat(s, P, D))
         print(name, op, mode, dtype, f"correction {e:.1e} full {full:.1e}"); assert full < (1e-10 if dtype == "f64" else 1e-5); assert e < (1e-10 if dtype == "f64" else 2e-5)
 
@@ -148,3 +153,12 @@ def test_openmx_rotated_pair(a, tmp_path):
     for m, tol in (("S", 1e-4), ("H0", 5e-3), ("H", 5e-3)):
         x = rot_flat(s, s[m], D); err = np.concatenate([x[s["ptr"][e]:s["ptr"][e + 1]] - t[m][t["ptr"][k]:t["ptr"][k + 1]] for e, k in keep]); print(a, m, "mean %.2e max %.2e" % (np.abs(err).mean(), np.abs(err).max())); assert np.abs(err).mean() < tol
     sh = np.stack([s["no"][s["pairs"][:, 3]], s["no"][s["pairs"][:, 4]]], 1); write_h5(tmp_path / "h.h5", s["pairs"], sh, s["H"]); assert np.array_equal(read_h5(tmp_path / "h.h5")[3], s["H"])
+
+
+def test_locked_split_refuses_access(tmp_path):
+    import hashlib, json
+    from deeph_metal.io.openmx import split_ids
+    t = json.dumps(dict(split=dict(train=["a_0"], locked_test=["b_0"]), parents=dict(a="train", b="locked_test"))); (tmp_path / "split.json").write_text(t); (tmp_path / "split.sha256").write_text(hashlib.sha256(t.encode()).hexdigest() + "  split.json"); assert split_ids(tmp_path, "train") == ["a_0"]
+    with pytest.raises(PermissionError): split_ids(tmp_path, "locked_test")
+    assert split_ids(tmp_path, "locked_test", unlock=True) == ["b_0"]; (tmp_path / "split.json").write_text(t.replace("a_0", "b_0"))
+    with pytest.raises(AssertionError): split_ids(tmp_path, "train")

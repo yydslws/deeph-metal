@@ -15,11 +15,12 @@ ROOT=${PBS_O_WORKDIR:?}; cd "$ROOT" || exit 1; . ./opts.sh; mkdir -p dft status
 awk -v i="${PBS_ARRAY_INDEX:-0}" -v n="${NJ:-1}" '(NR-1)%n==i' list.txt | while read -r s; do
   [ -s "dft/$s/hamiltonian.h5" ] && [ -s "dft/$s/hamiltonian_0.h5" ] && continue
   D=$ROOT/scf/$s; t0=$(date +%s); rm -rf "${D:?}/h0"; mkdir -p "$D/h0"; cp "$D/h0.dat" "$D/h0/openmx.dat"; cp "$D/scf.dat" "$D/openmx.dat"
-  cd "$D/h0"; timeout 3600 mpirun -np 24 $OMX openmx.dat > run.log 2>&1 < /dev/null; r0=$?; t1=$(date +%s)
-  cd "$D"; timeout "${TMAX:-21600}" mpirun -np 24 $OMX openmx.dat > run.log 2>&1 < /dev/null; r1=$?; t2=$(date +%s)
+  NT=1; [ "$(awk '/^Atoms.Number/{print $2}' "$D/scf.dat")" -ge "${HYBRID:-100}" ] && NT=3; export OMP_NUM_THREADS=$NT; RUN="mpirun -np $((24/NT)) $OMX openmx.dat -nt $NT"  # 93 GB nodes
+  cd "$D/h0"; timeout 3600 $RUN > run.log 2>&1 < /dev/null; r0=$?; t1=$(date +%s)
+  cd "$D"; timeout "${TMAX:-21600}" $RUN > run.log 2>&1 < /dev/null; r1=$?; t2=$(date +%s)
   convert "$D/h0" "$D/h0/out" < /dev/null; c0=$?; convert "$D" "$ROOT/dft/$s" < /dev/null; c1=$?
   if [ $r0$r1$c0$c1 = 0000 ]; then mv "$D/h0/out/hamiltonian.h5" "$ROOT/dft/$s/hamiltonian_0.h5"; cp "$D/h0/out/overlap.h5" "$D/h0_overlap.h5"; fi
-  n=$(grep -c "NormRD=" "$D/run.log"); nd=$(grep "NormRD=" "$D/run.log" | tail -1 | tr -s ' ')
+  n=$(grep -c "NormRD =" "$D/run.log"); nd=$(grep "NormRD =" "$D/run.log" | tail -1 | tr -s ' ')
   echo "$s $r0 $r1 $c0 $c1 $((t1-t0)) $((t2-t1)) $n $(hostname -s) $nd" > "$ROOT/status/$s"
   [ -n "${KEEP:-}" ] || { rm -rf "${D:?}/h0" "${D:?}/openmx_rst"; rm -f "$D"/*.cube "$D"/openmx.{scfout,out,bulk.xyz}; }
   cd "$ROOT"
