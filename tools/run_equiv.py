@@ -84,6 +84,7 @@ def train(a):
     if ck: net.load_state_dict(ck["ema"])
     else: print("baseline residual off/on meV", net.fit_baseline(gs))
     ema = copy.deepcopy(net).eval(); [p.requires_grad_(False) for p in ema.parameters()]; opt = torch.optim.AdamW(net.parameters(), lr=a.lr, betas=(.9, .99), weight_decay=0.0, amsgrad=True)
+    if (out / "done").exists(): return print("already done")
     E = Evaluator(ev); log = open(out / "log.jsonl", "a"); step, used, rng = 0, 0.0, np.random.default_rng(a.seed); refs, t_cache = None, 0.0; sc = 1.0
     if (out / "last.pt").exists():
         s = torch.load(out / "last.pt", map_location=dev, weights_only=False); net.load_state_dict(s["net"]); ema.load_state_dict(s["ema"]); opt.load_state_dict(s["opt"]); step, used, sc = s["step"], s["used"], s["scale"]; rng.bit_generator.state = s["rng"]
@@ -129,6 +130,7 @@ def train(a):
         if step in stepmarks: evaluate(f"step{step}"); save(f"step{step}")
         while secmarks and used >= secmarks[0]: s = secmarks.pop(0); (evaluate(f"sec{int(s)}"), save(f"sec{int(s)}")) if used - s < 60 else None
         if used >= next_ev: next_ev = used + a.eval_every; print("loss_h", 1e3 * np.mean(hist), "steps/s", len(hist) / a.eval_every, "skipped", bad); hist = []; evaluate("mid"); save("last")
+    if used < a.seconds and step < a.max_steps: save("last"); print("paused at", step, round(used), "s; rerun the same command to continue"); return
     evaluate("final"); save("last"); (out / "done").write_text(f"{step} {used} {time.time()-t_start}\n")
     b = HNet(**net.cfg).to(dev); b.load_state_dict(torch.load(out / "last.pt", map_location=dev, weights_only=False)["ema"]); q = to(collate([ge[0]]), dev)
     with torch.no_grad(): print("reload max diff", float((b(q) - ema(q)).abs().max()), "wall", time.time() - t_start)
