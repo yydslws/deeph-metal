@@ -1,7 +1,9 @@
-# Loss comparison on C. 2400 reference seconds each. L4occ and L4resp are only timed here.
-C C_L0_s0   --arm L0 --seconds 2400
-C C_L1_s0   --arm L1 --seconds 2400
-C C_L2_s0   --arm L2 --seconds 2400
-C C_L3gg_s0 --arm L3gg --seconds 2400
-C C_L4resp_s0 --arm L4resp --seconds 2400
-C C_L4occ_s0  --arm L4occ --seconds 2400
+# Loss comparison on C, 2400 reference seconds each. Step times: medians of bench.sbatch on one RTX 4090 node (2026-12-25, job 1450260).
+C C_L0_s0      --arm L0 --seconds 2400 --step-time 0.741
+C C_L1_s0      --arm L1 --seconds 2400 --step-time 0.881
+C C_L2_s0      --arm L2 --seconds 2400 --step-time 0.814
+C C_L3gg_s0    --arm L3gg --seconds 2400 --step-time 0.828
+C C_L3gg_l3_s0 --arm L3gg --lam 3 --seconds 2400 --step-time 0.828
+C C_L2_l3_s0   --arm L2 --lam 3 --seconds 2400 --step-time 0.814
+C C_L1_l3_s0   --arm L1 --lam 3 --seconds 2400 --step-time 0.881
+# Timed only: L4resp 0.858 s, L4occ 2.35 s (mean; the median of 2.58 s hides a bimodal distribution).
