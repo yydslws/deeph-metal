@@ -1,9 +1,9 @@
 #!/bin/bash
-# bash run.sh wave1.txt [/content/drive/MyDrive/deeph_v2_runs]   (one line of the list: PACK NAME train.py-arguments)
+# bash code/scripts/colab_a100/run.sh code/projects/<project>/jobs/<list>.txt [/content/drive/MyDrive/deeph_v2_runs]   (one line of the list: PACK NAME train.py-arguments)
 # Random access stays on the instance disk: packs and k caches (20-33 GB per set). Checkpoints, logs and tables go to the mounted Drive.
 # After a disconnect: unpack the bundle, run the same command. Finished runs are skipped, the interrupted one resumes from last.pt.
 set -uo pipefail
-HERE=$(cd "$(dirname "$0")/../../.." && pwd); LIST=$(cd "$(dirname "$0")" && pwd)/$1; OUT=${2:-/content/drive/MyDrive/deeph_v2_runs}; KC=${KCACHE:-/content/kcache}; cd "$HERE" || exit 1
+HERE=$(cd "$(dirname "$0")/../../.." && pwd); LIST=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); OUT=${2:-/content/drive/MyDrive/deeph_v2_runs}; KC=${KCACHE:-/content/kcache}; cd "$HERE" || exit 1
 case "$OUT" in /content/drive/*) [ -d /content/drive/MyDrive ] || { echo "Drive is not mounted"; exit 1; };; esac
 if [ -z "${PY:-}" ]; then  # own environment: e3nn 0.5.1 does not import under the newest PyTorch
   PY=$HERE/env/bin/python; [ -x "$PY" ] || { pip -q install uv; uv venv -q --python 3.11 env; uv pip install -q --python "$PY" torch==2.4.1 numpy scipy h5py e3nn==0.5.1; }

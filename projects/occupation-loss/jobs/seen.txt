@@ -1,0 +1,7 @@
+# Seen composition / new configuration against new composition. Same step times and budget as c1.txt.
+Cs Cs_L0_s0    --arm L0 --seconds 2400 --step-time 0.741 --seed 0
+Cs Cs_L0_s1    --arm L0 --seconds 2400 --step-time 0.741 --seed 1
+Cs Cs_L0_s2    --arm L0 --seconds 2400 --step-time 0.741 --seed 2
+Cs Cs_L3gg_s0  --arm L3gg --seconds 2400 --step-time 0.828 --seed 0
+Cs Cs_L3gg_s1  --arm L3gg --seconds 2400 --step-time 0.828 --seed 1
+Cs Cs_L3gg_s2  --arm L3gg --seconds 2400 --step-time 0.828 --seed 2

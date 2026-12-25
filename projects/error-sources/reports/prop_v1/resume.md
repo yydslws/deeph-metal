@@ -1,6 +1,6 @@
 # T39 恢复核对（2026-12-24）
 
-- **基线提交：**`c7b3155`（main，与 GitHub 一致）。上一轮 T27–T38 结论不重做，见 `reports/bc_v1/decision.md`。
+- **基线提交：**`c7b3155`（main，与 GitHub 一致）。上一轮 T27–T38 结论不重做，见 `archive/v1_legacy/reports/bc_v1/decision.md`。
 - **旧作业：**1448641（MoS₂ 模型旋转检查）已由我们取消；没有恢复任何旧队列。
 - **账单：**上一轮 0.771 GPU·h。本轮单独记账，见 `budget.csv`。
 - **白名单：**只执行 T39–T54。`locked_test` 没有读取。

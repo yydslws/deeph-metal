@@ -1,4 +1,4 @@
-"""figures.py fig1 [...]: main figures drawn from the tables in reports/."""
+"""figures.py fig1 [...]: figures of this project, drawn from the tables in reports/."""
 import csv, sys
 from pathlib import Path
 
@@ -8,9 +8,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-R = Path(__file__).resolve().parents[1] / "reports"; BLUE, ORANGE, AQUA, INK, SOFT = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
+R = Path(__file__).resolve().parent; BLUE, ORANGE, AQUA, INK, SOFT = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 8.5, "axes.labelsize": 8.5, "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": SOFT, "axes.linewidth": .7, "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": SOFT, "savefig.dpi": 220, "figure.facecolor": "white"})
-table = lambda p: list(csv.DictReader(open(R / p)))
+table = lambda p: list(csv.DictReader(open(R / "reports" / p)))
 
 
 def fig1():

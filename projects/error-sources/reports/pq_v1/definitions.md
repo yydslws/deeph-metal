@@ -1,6 +1,6 @@
 # T56 干预的定义与数值检查
 
-实现：`src/deeph_metal/propagation/intervene.py`；单测：`tests/test_pq_intervention.py`（12 项，全部通过）。五种性质沿用 `reports/prop_v1/definitions.md`。
+实现：`archive/v1_legacy/src/deeph_metal/propagation/intervene.py`；单测：`archive/v1_legacy/tests/test_pq_intervention.py`（12 项，全部通过）。五种性质沿用 [prop_v1/definitions.md](../prop_v1/definitions.md)。
 
 | 项 | 做法 |
 |---|---|

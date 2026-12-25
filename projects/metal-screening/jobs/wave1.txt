@@ -1,9 +1,5 @@
-# pack name arguments. Ordered so that an early stop still leaves usable pairs. 8 x 2400 s.
-C C_L0_s0   --arm L0 --seconds 2400
-C C_L3gg_s0 --arm L3gg --seconds 2400
+# pack name arguments. Screening heads on A, first wave, 4 x 2400 s. Ordered so that an early stop still leaves usable pairs.
 A A_A0b3_s0 --arm L3gg --lr-mode none --blocks 3 --seconds 2400
 A A_A3_s0   --arm L3gg --lr-mode lindhard --blocks 3 --seconds 2400
 A A_A1_s0   --arm L3gg --lr-mode coulomb_qeq --blocks 3 --seconds 2400
 A A_A0b2_s0 --arm L3gg --lr-mode none --blocks 2 --seconds 2400
-C C_L1_s0   --arm L1 --seconds 2400
-C C_L2_s0   --arm L2 --seconds 2400

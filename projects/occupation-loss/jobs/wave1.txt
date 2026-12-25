@@ -1,0 +1,6 @@
+# pack name arguments. Loss comparison on C, first wave, 4 x 2400 s.
+# Job 1450124 used the list before the split by topic (tasks 0, 1, 6, 7). Superseded by c1.txt.
+C C_L0_s0   --arm L0 --seconds 2400
+C C_L3gg_s0 --arm L3gg --seconds 2400
+C C_L1_s0   --arm L1 --seconds 2400
+C C_L2_s0   --arm L2 --seconds 2400
