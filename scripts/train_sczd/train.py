@@ -2,6 +2,7 @@
 
 train.py --pack packs/A --out runs/x --arm L3 --lr-mode lindhard --prior h0 --seconds 3600 [--init base.pt] [--cache kcache/A]
 Only optimiser steps count towards --seconds; evaluation and checkpointing do not. Resumes from <out>/last.pt.
+--step-time T charges T seconds per step instead of the measured time: nodes differ by up to a factor of two, so T comes from bench.sbatch, which times all arms on one node.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from deeph_metal.physics.observables import SPIN  # noqa: E402
 def parse():
     p = argparse.ArgumentParser(); a = p.add_argument
     a("--pack", required=True); a("--out", required=True); a("--cache", default=""); a("--init", default=""); a("--arm", default="L0", choices=L.ARMS); a("--lam", type=float, default=1.0); a("--m", type=int, default=4)
-    a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9)
+    a("--lr-mode", default="lindhard"); a("--prior", default="h0"); a("--mid", default="128x0e+64x1o+32x2e+16x3o+16x4e"); a("--blocks", type=int, default=3); a("--seed", type=int, default=0); a("--seconds", type=float, default=3600); a("--wall", type=float, default=1e9); a("--step-time", type=float, default=0.0)
     a("--lr", type=float, default=3e-3); a("--schedule", default="cosine", choices=("cosine", "constant")); a("--clip", type=float, default=1.0); a("--ema", type=float, default=0.999); a("--max-edges", type=int, default=16000); a("--n-train", type=int, default=0); a("--eval-split", default="val"); a("--eval-train", action="store_true"); a("--evals", type=int, default=4); a("--mark-stride", type=int, default=3); a("--eval-only", action="store_true"); a("--tau", type=float, default=0.05)
     return p.parse_args()
 
@@ -78,20 +79,20 @@ def main():
     graphs = [] if a.eval_only else [graph(s, net.map, NUMBER) for s in tr]; bloch = [L.Bloch(g["R"], g["eflat"], g["row"], g["col"], g["norb"]) for g in graphs] if a.arm != "L0" else []  # built once, in host memory
     if ck: net.load_state_dict(ck["ema"])
     else: net.fit_normaliser([collate([g]) for g in graphs[:: max(1, len(tr) // 120)]])
-    ema = copy.deepcopy(net).eval().requires_grad_(False); opt = torch.optim.AdamW(net.parameters(), lr=a.lr, betas=(.9, .99), weight_decay=0.0, amsgrad=True); E = Evaluator(ev, net, dev, a.tau); step, used, scale, marks = 0, 0.0, 1.0, 0
+    ema = copy.deepcopy(net).eval().requires_grad_(False); opt = torch.optim.AdamW(net.parameters(), lr=a.lr, betas=(.9, .99), weight_decay=0.0, amsgrad=True); E = Evaluator(ev, net, dev, a.tau); step, used, scale, marks = 0, 0.0, [0.0, 0.0], 0  # scale: running output-gradient norms of loss_h and aux
     if (out / "last.pt").exists(): s = torch.load(out / "last.pt", map_location=dev, weights_only=False); net.load_state_dict(s["net"]); ema.load_state_dict(s["ema"]); opt.load_state_dict(s["opt"]); step, used, scale, marks = s["step"], s["used"], s["scale"], s["marks"]; rng.bit_generator.state = s["rng"]; krng.set_state(s["krng"].cpu())
-    caches = [L.KCache(Path(a.cache) / s["name"]) for s in tr] if a.arm != "L0" else None
+    caches = [L.KCache(Path(a.cache) / s["name"], ram=not a.arm.startswith("L4")) for s in tr] if a.arm != "L0" else None  # C: 26 GB in host memory
     dense = [tuple(x.pin_memory() if dev == "cuda" else x for x in c.load(np.arange(c.nk), "cpu")) for c in caches] if a.arm.startswith("L4") else None  # full meshes are read from disk once and stay in host memory
     log = open(out / "log.jsonl", "a")
     if step == 0: print("params", sum(p.numel() for p in net.parameters()), "train", len(tr), "eval", len(ev), "r_max %.2f" % rmax, "irreps", net.map.irreps, flush=True)
 
     def forward(ix):
-        b = to(collate([graphs[i] for i in ix]), dev); P = net(b); aux = P.new_zeros(())
+        b = to(collate([graphs[i] for i in ix]), dev); P = net(b); aux = P.new_zeros(()); g2 = 0.0; lh = L.loss_h(P, b["H"], b["fptr"])
         if a.arm != "L0":
             for n, i in enumerate(ix):
                 lo, hi = b["fptr"][n], b["fptr"][n + 1]; full = tuple(x.to(dev, non_blocking=True) for x in dense[i]) if dense else None
-                d = P[lo:hi] - b["H"][lo:hi].to(P); q = d.detach().requires_grad_(); v = L.aux_loss(a.arm, caches[i], bloch[i].to(dev), q, a.m, krng, full); aux = aux + (v.detach() + (torch.autograd.grad(v, q)[0] * (d - q.detach())).sum()) / len(ix)  # value v, gradient dv/dd; the k-space graph of one structure is freed before the next
-        return P, L.loss_h(P, b["H"], b["fptr"]), aux
+                d = P[lo:hi] - b["H"][lo:hi].to(P); q = d.detach().requires_grad_(); v = L.aux_loss(a.arm, caches[i], bloch[i].to(dev), q, a.m, krng, full); g = torch.autograd.grad(v, q)[0]; g2 = g2 + (g ** 2).sum(); aux = aux + (v.detach() + (g * (d - q.detach())).sum()) / len(ix)  # value v, gradient dv/dd; the k-space graph of one structure is freed before the next
+        return lh, aux, (float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()), float(g2) ** .5 / len(ix)) if a.arm != "L0" else (0.0, 0.0)
 
     def evaluate(tag):  # intermediate marks use every third structure, the final evaluation uses all
         t = time.time(); r = E.all(ema, 1 if tag.startswith("final") else a.mark_stride); s = summary(r) | dict(tag=tag, step=step, sec=used, eval_sec=time.time() - t, peak_gb=torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0.0, scale=scale, arm=a.arm, lam=a.lam, lr_mode=net.cfg["lr_mode"], prior=net.cfg["prior"], seed=a.seed)
@@ -99,24 +100,24 @@ def main():
 
     def save(): torch.save(dict(cfg=net.cfg, net=net.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step, used=used, scale=scale, marks=marks, rng=rng.bit_generator.state, krng=krng.get_state(), args=vars(a)), out / "tmp.pt"); os.replace(out / "tmp.pt", out / "last.pt")
     if a.eval_only: return evaluate(f"final_{a.eval_split}")
-    if a.arm != "L0" and step == 0:  # one fixed scale from the output-gradient norms of eight training batches
-        u = v = 0.0
-        for ix in batches(tr, np.random.default_rng(0), a.max_edges)[:8]: P, lh, la = forward(ix); u += float(torch.autograd.grad(lh, P, retain_graph=True)[0].norm()); v += float(torch.autograd.grad(la, P)[0].norm()); del P, lh, la  # or two graphs would be alive during the next forward pass
-        scale = float(np.clip(u / max(v, 1e-30), 1e-6, 1e8)); print("aux scale %.4g" % scale, flush=True)
-    todo, t_start, bad, hist, t_save = [], time.time(), 0, [], time.time()
+    if a.arm != "L0" and step == 0:  # start of the running norms: eight training batches
+        for ix in batches(tr, np.random.default_rng(0), a.max_edges)[:8]: lh, la, n = forward(ix); scale = [x + y / 8 for x, y in zip(scale, n)]; del lh, la  # or two graphs would be alive during the next forward pass
+    todo, t_start, bad, hist, dt, t_save = [], time.time(), 0, [], [], time.time()
     while used < a.seconds and time.time() - t_start < a.wall:
         if not todo: todo = batches(tr, rng, a.max_edges)
         dev == "cuda" and torch.cuda.synchronize(); t0 = time.time(); f = min(used / a.seconds, 1.0); lr = a.lr * min(1, (step + 1) / 200) * ((0.01 + .99 * .5 * (1 + math.cos(math.pi * f))) if a.schedule == "cosine" else 1.0)
         for q in opt.param_groups: q["lr"] = lr
-        P, lh, la = forward(todo.pop()); opt.zero_grad(set_to_none=True); (lh + a.lam * scale * la).backward(); gn = torch.nn.utils.clip_grad_norm_(net.parameters(), a.clip)
+        # aux is quadratic in the error, loss_h linear: a fixed weight fades out as training proceeds. The running norms come from past batches only, so the sampled gradient keeps its expectation.
+        lh, la, n = forward(todo.pop()); opt.zero_grad(set_to_none=True); (lh + a.lam * scale[0] / max(scale[1], 1e-30) * la).backward(); gn = torch.nn.utils.clip_grad_norm_(net.parameters(), a.clip)
         if torch.isfinite(gn):
-            opt.step()
+            opt.step(); scale = [.98 * x + .02 * y for x, y in zip(scale, n)]
             with torch.no_grad(): [x.lerp_(y, 1 - min(a.ema, (1 + step) / (10 + step))) for x, y in zip(ema.parameters(), net.parameters())]
         else: bad += 1
-        dev == "cuda" and torch.cuda.synchronize(); used += time.time() - t0; step += 1; hist.append((float(lh.detach()), float(la.detach())))
+        dev == "cuda" and torch.cuda.synchronize(); dt.append(time.time() - t0); used += a.step_time or dt[-1]; step += 1; hist.append((float(lh.detach()), float(la.detach())))
         if step % 200 == 0: print("step", step, round(used), "loss_h %.3f meV aux %.3e" % (1e3 * np.mean([h[0] for h in hist[-200:]]), np.mean([h[1] for h in hist[-200:]])), "lr %.1e" % lr, "bad", bad, flush=True)
         if used >= (marks + 1) * a.seconds / a.evals and used < a.seconds: marks += 1; evaluate(f"m{marks}"); save()
         if time.time() - t_save > 600: save(); t_save = time.time()
+    print("median step %.3f s, mean %.3f s" % (np.median(dt[5:] or [0]), np.mean(dt[5:] or [0])), flush=True)
     save(); (used >= a.seconds) and (evaluate("final"), (out / "done").write_text(str(step)))
     if net.head is not None: print("alpha", (1 + torch.tanh(ema.head.alpha)).cpu().numpy().round(3).tolist(), "sigma", (torch.nn.functional.softplus(ema.head.sig) + ema.head.sigma_min).cpu().numpy().round(3).tolist())
 

@@ -77,9 +77,9 @@ def build_cache(g, out, tau=0.05, length=35.0, dev="cpu", chunk=4):
 
 
 class KCache:
-    """Read-only handle. Nothing but the metadata lives in memory until k points are drawn."""
-    def __init__(self, d):
-        d = Path(d); m = dict(np.load(d / "meta.npz")); self.V = np.load(d / "V.npy", mmap_mode="r"); self.e = torch.from_numpy(np.load(d / "e.npy")); self.k = m["k"]; self.nk, self.N = self.e.shape
+    """Read-only handle. The eigenvectors stay on disk until k points are drawn, or are read into host memory (ram)."""
+    def __init__(self, d, ram=False):
+        d = Path(d); m = dict(np.load(d / "meta.npz")); self.V = np.load(d / "V.npy", mmap_mode=None if ram else "r"); self.e = torch.from_numpy(np.load(d / "e.npy")); self.k = m["k"]; self.nk, self.N = self.e.shape
         self.w, self.p, self.p_gg, self.p_naive = (torch.as_tensor(m[x], dtype=torch.float64) for x in ("w", "p", "p_gg", "p_naive")); self.mu, self.tau, self.ne, self.D, self.M2 = (float(m[x]) for x in ("mu", "tau", "ne", "D", "M2"))
 
     def draw(self, density, n, rng): return torch.multinomial(density, n, replacement=True, generator=rng)

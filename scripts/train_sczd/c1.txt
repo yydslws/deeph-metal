@@ -1,0 +1,7 @@
+# Loss comparison on C. 2400 reference seconds each. L4occ and L4resp are only timed here.
+C C_L0_s0   --arm L0 --seconds 2400
+C C_L1_s0   --arm L1 --seconds 2400
+C C_L2_s0   --arm L2 --seconds 2400
+C C_L3gg_s0 --arm L3gg --seconds 2400
+C C_L4resp_s0 --arm L4resp --seconds 2400
+C C_L4occ_s0  --arm L4occ --seconds 2400

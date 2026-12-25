@@ -2,7 +2,7 @@
 #SBATCH --job-name=mv2
 #SBATCH --partition=gpu
 #SBATCH --gpus=1
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=logs/%x_%A_%a.out
 # In metal-v2/: sbatch --array=0-7 --job-name=mv2_w1 code/scripts/train_sczd/run.sbatch code/scripts/colab_a100/wave1.txt
 # Same list as on Colab (PACK NAME arguments), one run per task; the line "PACK eval arguments" evaluates all runs named PACK_* on the test set.
