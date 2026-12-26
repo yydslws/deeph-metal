@@ -1,0 +1,15 @@
+# Architecture group on the full dataset A: loss fixed to L3gg, 2400 reference seconds, step times from bench job 1451268 (one node). A0b2 runs once, depth made 3% difference on the partial set.
+A A_A0b3_s0 --arm L3gg --lr-mode none --blocks 3 --seconds 2400 --step-time 0.727 --seed 0
+A A_A3_s0 --arm L3gg --lr-mode lindhard --blocks 3 --seconds 2400 --step-time 0.829 --seed 0
+A A_A2_s0 --arm L3gg --lr-mode yukawa_tf --blocks 3 --seconds 2400 --step-time 0.809 --seed 0
+A A_A1_s0 --arm L3gg --lr-mode coulomb_qeq --blocks 3 --seconds 2400 --step-time 0.818 --seed 0
+A A_A0b2_s0 --arm L3gg --lr-mode none --blocks 2 --seconds 2400 --step-time 0.500 --seed 0
+A A_A0b3_s1 --arm L3gg --lr-mode none --blocks 3 --seconds 2400 --step-time 0.727 --seed 1
+A A_A3_s1 --arm L3gg --lr-mode lindhard --blocks 3 --seconds 2400 --step-time 0.829 --seed 1
+A A_A2_s1 --arm L3gg --lr-mode yukawa_tf --blocks 3 --seconds 2400 --step-time 0.809 --seed 1
+A A_A1_s1 --arm L3gg --lr-mode coulomb_qeq --blocks 3 --seconds 2400 --step-time 0.818 --seed 1
+A A_A0b3_s2 --arm L3gg --lr-mode none --blocks 3 --seconds 2400 --step-time 0.727 --seed 2
+A A_A3_s2 --arm L3gg --lr-mode lindhard --blocks 3 --seconds 2400 --step-time 0.829 --seed 2
+A A_A2_s2 --arm L3gg --lr-mode yukawa_tf --blocks 3 --seconds 2400 --step-time 0.809 --seed 2
+A A_A1_s2 --arm L3gg --lr-mode coulomb_qeq --blocks 3 --seconds 2400 --step-time 0.818 --seed 2
+A eval --no-bands
